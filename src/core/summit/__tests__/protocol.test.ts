@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { Decision } from '../../types';
 import { step, runSummitEvent, initialState, type SummitDeps, type SummitState } from '../protocol';
 import { Budget } from '../../budget';
 import { FakeLlm, MemoryKv, memorySql } from '../../../test/fakes';
@@ -50,6 +51,19 @@ async function runToEnd(state: SummitState, deps: SummitDeps) {
 }
 
 describe('summit protocol', () => {
+  it('names decisions by title in turns and on decision citations', async () => {
+    const d7 = { id: 'D-7', title: 'No Redis in checkout', statement: 's', rationale: 'r', decidedBy: null, decidedAt: '2026-03-03', status: 'active',
+      sourceRef: { type: 'confluence-page', key: '9' }, sourceVersion: '1', confidence: 1, supersedesId: null, alternativesRejected: [], affectedKeys: ['PAY-1'], evidence: [] } as Decision;
+    const pos = JSON.stringify({ content: 'We honour D-7 and [D-7].', citations: [{ type: 'decision', key: 'D-7' }] });
+    const { deps, state, sql } = await setup([pos, pos]);
+    deps.loadContext = async () => ({ teams, buckets, samplesByTeam: { pay: [5], plat: [5] }, decisions: [d7], estimated: false });
+    deps.resolver = { exists: async () => true, urlFor: (r) => `u/${r.key}` };
+    await step(state, deps);
+    const t = (await listTurns(sql, state.summitId)).find((x) => x.kind === 'position')!;
+    expect(t.content).toContain('We honour "No Redis in checkout" and "No Redis in checkout".');
+    expect(t.citations[0]).toMatchObject({ type: 'decision', key: 'D-7', title: 'No Redis in checkout' });
+  });
+
   it('happy path: positions → proposal → counter → validate → score → done', async () => {
     const { deps, state, sql, published, llm } = await setup([position('Payments'), position('Platform', 'PLAT-1'), proposal, accept, accept]);
     const { state: end, phases } = await runToEnd(state, deps);

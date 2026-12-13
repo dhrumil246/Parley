@@ -118,3 +118,16 @@ describe('rejectDeal', () => {
     expect(await rejectDeal('DL-1', { sql, canEdit: async () => true })).toEqual({ status: 'rejected' });
   });
 });
+
+import { editCheck } from '../service';
+describe('editCheck', () => {
+  it('asks Jira about CREATE_ISSUES for a project key and EDIT_ISSUES for an issue key', async () => {
+    const asked: string[] = [];
+    const jira: JiraClient = { put: async () => ({}) as never, post: async () => ({}) as never,
+      get: async (p) => { asked.push(p); return { permissions: { CREATE_ISSUES: { havePermission: true }, EDIT_ISSUES: { havePermission: true } } } as never; } };
+    const can = editCheck(jira);
+    expect(await can('CORE')).toBe(true);
+    expect(await can('PAY-1')).toBe(true);
+    expect(asked).toEqual(['/rest/api/3/mypermissions?projectKey=CORE&permissions=CREATE_ISSUES', '/rest/api/3/mypermissions?issueKey=PAY-1&permissions=EDIT_ISSUES']);
+  });
+});

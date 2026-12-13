@@ -33,9 +33,13 @@ const SMART = 1500;
 
 /** Runs exactly one phase. Every turn is verified, persisted and published on `summit:{id}`. */
 export async function step(state: SummitState, deps: SummitDeps): Promise<SummitState> {
+  let known: Decision[] = []; // set once context loads; ids in turns become titles readers recognise
+  const named = (text: string) => known.reduce((acc, d) =>
+    acc.replace(new RegExp(`\\[?\\b${d.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b\\]?`, 'g'), () => `"${d.title}"`), text);
   const say = async (t: Omit<Turn, 'summitId'>) => {
     const { valid, dropped } = await verifyCitations(t.citations, deps.resolver);
-    const turn: Turn = { ...t, summitId: state.summitId, citations: valid };
+    const citations = valid.map((c) => { const d = c.type === 'decision' ? known.find((x) => x.id === c.key) : undefined; return d ? { ...c, title: d.title } : c; });
+    const turn: Turn = { ...t, content: named(t.content), summitId: state.summitId, citations };
     await appendTurn(deps.sql, turn);
     await deps.publish.publish(`summit:${state.summitId}`, { summitId: turn.summitId, round: turn.round, kind: turn.kind });
     if (dropped.length) await sys(`${dropped.length} unsupported citation${dropped.length > 1 ? 's' : ''} removed from ${t.speaker}.`, t.round);
@@ -54,6 +58,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
   try {
     if (state.phase === 'positions' && state.agenda.length === 0) return await finish('no_conflicts', 'No cross-team conflicts found. Nothing to negotiate.');
     const ctx = await deps.loadContext();
+    known = ctx.decisions;
     const forecast = simulate(ctx.buckets, ctx.samplesByTeam, { startDate: deps.today, estimated: ctx.estimated });
     const teamOf = (id: string) => ctx.teams.find((t) => t.id === id)!;
     const transcript = async () => (await listTurns(deps.sql, state.summitId)).filter((t) => t.kind !== 'system')

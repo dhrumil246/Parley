@@ -31,9 +31,12 @@ export async function startSummit(deps: { sql: Sql; queue: Enqueuer; work: () =>
 }
 
 /** `jira` is the approver's asUser client: Jira's own permissions guard both the preflight and every write. */
+/** Preflight passes issue keys for edits and a bare project key for createIssue; ask Jira the matching question. */
 export const editCheck = (jira: JiraClient) => async (key: string) => {
-  const r = await jira.get<any>(`/rest/api/3/mypermissions?issueKey=${encodeURIComponent(key)}&permissions=EDIT_ISSUES`).catch(() => null);
-  return r?.permissions?.EDIT_ISSUES?.havePermission === true;
+  const project = /^[A-Z][A-Z0-9_]*$/.test(key);
+  const perm = project ? 'CREATE_ISSUES' : 'EDIT_ISSUES';
+  const r = await jira.get<any>(`/rest/api/3/mypermissions?${project ? 'projectKey' : 'issueKey'}=${encodeURIComponent(key)}&permissions=${perm}`).catch(() => null);
+  return r?.permissions?.[perm]?.havePermission === true;
 };
 
 export function approveDeal(dealId: string, deps: { sql: Sql; jira: JiraClient; teams: Team[]; approverId: string; newId: () => string }) {
