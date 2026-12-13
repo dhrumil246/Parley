@@ -1,16 +1,4 @@
 modules:
-  webtrigger:
-    - key: spike-trigger
-      function: spike
-  consumer:
-    - key: summit-round-consumer
-      queue: summit-round
-      function: spike-consumer
-  function:
-    - key: spike
-      handler: handlers/spike.handler
-    - key: spike-consumer
-      handler: handlers/spike.consumer
   sql:
     - key: main
       engine: mysql
