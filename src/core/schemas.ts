@@ -18,3 +18,33 @@ export const DecisionDraftSchema = z.object({
       .map((x) => ({ type: x.type as 'jira-issue' | 'confluence-page' | 'decision', key: x.key }))),
   confidence: z.number().min(0).max(1),
 });
+
+// ---- Summit ----
+const DraftEvidence = z.array(z.object({ type: z.string(), key: z.string().min(1) }).passthrough())
+  .transform((xs) => xs.filter((x) => x.type === 'jira-issue' || x.type === 'confluence-page' || x.type === 'decision')
+    .map((x) => ({ type: x.type as 'jira-issue' | 'confluence-page' | 'decision', key: x.key })));
+
+export const PositionSchema = z.object({
+  content: z.string().min(1), needs: z.array(z.string()).default([]), offers: z.array(z.string()).default([]),
+  redLines: z.array(z.string()).default([]), citations: DraftEvidence.default([]),
+});
+
+const opBase = { rationale: z.string().default(''), evidence: DraftEvidence.default([]) };
+export const OperationSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('reassign'), issueKey: z.string(), toTeamId: z.string(), ...opBase }),
+  z.object({ kind: z.literal('changeDueDate'), issueKey: z.string(), dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), ...opBase }),
+  z.object({ kind: z.literal('moveSprint'), issueKey: z.string(), sprintId: z.number().int(), ...opBase }),
+  z.object({ kind: z.literal('descope'), issueKey: z.string(), ...opBase }),
+  z.object({ kind: z.literal('addLink'), fromKey: z.string(), toKey: z.string(), linkType: z.string(), ...opBase }),
+  z.object({ kind: z.literal('createIssue'), projectKey: z.string(), summary: z.string(), description: z.string().default(''), ...opBase }),
+]);
+
+export const DealDraftSchema = z.object({
+  summary: z.string().min(1),
+  operations: z.array(OperationSchema).max(20),
+  respects: z.array(z.string()).default([]),
+  overrides: z.array(z.object({ decisionId: z.string(), justification: z.string() })).default([]),
+  citations: DraftEvidence.default([]),
+});
+
+export const ResponseSchema = z.object({ accept: z.boolean(), content: z.string().min(1), citations: DraftEvidence.default([]) });
