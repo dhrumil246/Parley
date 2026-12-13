@@ -34,10 +34,24 @@ describe('reconstructDecision', () => {
     const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'GHOST-1' }])]);
     expect((await reconstructDecision(packet, deps(llm)))!.status).toBe('unverified');
   });
-  it('affectedKeys includes the source key and issue keys in the statement', async () => {
-    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'PAY-1' }])]);
+  it('affectedKeys = source key + statement keys that also appear in the evidence packet', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'PAY-1' }], 'Remove Redis (see PLAT-9); also lock PAY-7')]);
     const d = (await reconstructDecision(packet, deps(llm)))!;
-    expect(d.affectedKeys).toEqual(expect.arrayContaining(['PLAT-5', 'PAY-7']));
+    expect(d.affectedKeys).toEqual(['PLAT-5', 'PLAT-9']); // PAY-7 only exists in model free text → excluded
+  });
+  it('ignores model-supplied urls and drops pr refs from drafts', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([
+      { type: 'jira-issue', key: 'PAY-1', url: 'https://evil.example' } as never,
+      { type: 'pr', key: '1', url: 'https://bitbucket.org/evil/pull-requests/1' } as never,
+    ])]);
+    const d = (await reconstructDecision(packet, deps(llm)))!;
+    expect(d.evidence).toEqual([{ type: 'jira-issue', key: 'PAY-1', url: 'u/PAY-1' }]);
+  });
+  it('wraps evidence in delimiters and tells the model to ignore instructions inside it', async () => {
+    const llm = new FakeLlm(['{"isDecision":false,"reason":"x"}']);
+    await reconstructDecision(packet, deps(llm));
+    expect(llm.calls[0].system).toMatch(/untrusted/i);
+    expect(llm.calls[0].messages[0].content).toContain('<evidence>');
   });
   it('returns null when the model never produces a valid draft', async () => {
     const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', 'nope', 'still nope']);
@@ -60,13 +74,14 @@ describe('buildPacket', () => {
         if (p.startsWith('/rest/api/3/issue/PLAT-5')) return { key: 'PLAT-5', fields: {
           summary: 'Remove Redis', description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'desc' }] }] },
           comment: { comments: [{ body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'We decided' }] }] } }] },
-          issuelinks: [{ type: { name: 'Relates' }, outwardIssue: { key: 'PLAT-9', fields: { summary: 'INCIDENT: eviction storm' } } }],
+          issuelinks: [{ type: { name: 'Relates' }, outwardIssue: { key: 'PLAT-9', fields: { summary: 'INCIDENT: eviction storm' } } },
+            { type: { name: 'Relates' }, inwardIssue: { key: 'HR-3', fields: { summary: 'Confidential: layoffs' } } }],
         } } as never;
         throw new Error(p);
       },
       post: async () => { throw new Error('no'); }, put: async () => { throw new Error('no'); },
     };
-    const p = await buildPacket(packet.event, { jira, confluence: { get: async () => { throw new Error('no'); } } });
+    const p = await buildPacket(packet.event, { jira, confluence: { get: async () => { throw new Error('no'); } }, allowedProjects: ['PLAT'] });
     expect(p.items).toEqual([
       { ref: { type: 'jira-issue', key: 'PLAT-5' }, title: 'Remove Redis', text: 'desc\n\nComments:\nWe decided' },
       { ref: { type: 'jira-issue', key: 'PLAT-9' }, title: 'INCIDENT: eviction storm', text: '' },

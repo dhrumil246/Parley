@@ -14,6 +14,8 @@ export const MIGRATIONS: string[] = [
     speaker VARCHAR(128) NOT NULL, kind VARCHAR(16) NOT NULL, content TEXT NOT NULL, citations TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS deals (id VARCHAR(64) PRIMARY KEY, summit_id VARCHAR(64) NOT NULL, status VARCHAR(16) NOT NULL,
     body TEXT NOT NULL, updated_at VARCHAR(32) NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS reversals (id VARCHAR(64) PRIMARY KEY, item_key VARCHAR(128) NOT NULL, decision_id VARCHAR(64) NOT NULL,
+    explanation TEXT NOT NULL, evidence TEXT NOT NULL, status VARCHAR(16) NOT NULL, created_at VARCHAR(32) NOT NULL)`,
 ];
 
 export async function migrate(sql: Sql, dialect: 'mysql' | 'sqlite' = 'mysql'): Promise<void> {

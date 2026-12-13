@@ -26,7 +26,10 @@ const stripHtml = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 export async function buildPacket(e: ChangeEvent, deps: {
   jira: JiraClient; confluence: ConfluenceClient; twg?: (ref: EvidenceRef) => Promise<TwgResult<EvidenceItem>>;
+  /** Linked issues outside these projects are left out, so restricted content never reaches a decision others can read. */
+  allowedProjects: string[];
 }): Promise<EvidencePacket> {
+  const allowed = (key: string) => deps.allowedProjects.includes(key.split('-')[0]);
   const items: EvidenceItem[] = [];
   if (e.source.type === 'jira-issue') {
     const issue = await deps.jira.get<any>(`/rest/api/3/issue/${encodeURIComponent(e.source.key)}?fields=summary,description,comment,issuelinks`);
@@ -35,7 +38,7 @@ export async function buildPacket(e: ChangeEvent, deps: {
       text: [adfToText(issue.fields.description), comments.length ? `Comments:\n${comments.join('\n')}` : ''].filter(Boolean).join('\n\n') });
     for (const l of issue.fields.issuelinks ?? []) {
       const other = l.outwardIssue ?? l.inwardIssue;
-      if (other) items.push({ ref: { type: 'jira-issue', key: other.key }, title: other.fields?.summary ?? other.key, text: '' });
+      if (other && allowed(other.key)) items.push({ ref: { type: 'jira-issue', key: other.key }, title: other.fields?.summary ?? other.key, text: '' });
     }
   } else if (e.source.type === 'confluence-page') {
     const page = await deps.confluence.get<any>(`/wiki/api/v2/pages/${encodeURIComponent(e.source.key)}?body-format=storage`);
@@ -43,9 +46,18 @@ export async function buildPacket(e: ChangeEvent, deps: {
   }
   if (deps.twg) {
     const r = await deps.twg(e.source);
-    if (r.status === 'ok') for (const i of r.data) if (!items.some((x) => x.ref.key === i.ref.key)) items.push(i);
+    if (r.status === 'ok') for (const i of r.data) {
+      if (i.ref.type === 'jira-issue' && !allowed(i.ref.key)) continue;
+      if (!items.some((x) => x.ref.key === i.ref.key)) items.push(i);
+    }
   }
   return { event: e, items };
+}
+
+/** Source key + statement keys that also occur in the packet — model free text alone can't attach a decision to an issue. */
+function affectedKeysFor(p: EvidencePacket, statement: string): string[] {
+  const inPacket = new Set([...p.items.map((i) => i.ref.key), ...extractIssueKeys(packetText(p))]);
+  return [...new Set([p.event.source.key, ...extractIssueKeys(statement).filter((k) => inPacket.has(k))])];
 }
 
 export async function reconstructDecision(p: EvidencePacket, deps: { llm: Llm; budget: Budget; resolver: CitationResolver; newId: () => string }): Promise<Decision | null> {
@@ -62,7 +74,7 @@ export async function reconstructDecision(p: EvidencePacket, deps: { llm: Llm; b
     decidedBy: draft.decidedBy, decidedAt: draft.decidedAt, status: valid.length ? 'active' : 'unverified',
     sourceRef: p.event.source, sourceVersion: p.event.version, confidence: draft.confidence, supersedesId: null,
     alternativesRejected: draft.alternativesRejected,
-    affectedKeys: [...new Set([p.event.source.key, ...extractIssueKeys(`${draft.title} ${draft.statement}`)])],
+    affectedKeys: affectedKeysFor(p, `${draft.title} ${draft.statement}`),
     evidence: valid,
   };
 }

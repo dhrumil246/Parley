@@ -12,6 +12,9 @@ export const DecisionDraftSchema = z.object({
   decidedBy: z.string().nullable(),
   decidedAt: z.string(),
   alternativesRejected: z.array(z.string()).default([]),
-  evidence: z.array(Evidence),
+  // Drafts may only cite Jira/Confluence/decision keys; urls are never taken from the model.
+  evidence: z.array(z.object({ type: z.string(), key: z.string().min(1) }).passthrough())
+    .transform((xs) => xs.filter((x) => x.type === 'jira-issue' || x.type === 'confluence-page' || x.type === 'decision')
+      .map((x) => ({ type: x.type as 'jira-issue' | 'confluence-page' | 'decision', key: x.key }))),
   confidence: z.number().min(0).max(1),
 });
