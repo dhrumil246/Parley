@@ -152,9 +152,12 @@ export async function summitRound(event: any) {
   const deps = await appDeps();
   const exists = (key: string) => jiraAsApp.get(`/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary`)
     .then(() => true, (e) => { if (e instanceof HttpError && e.status === 404) return false; throw e; });
-  await runSummitEvent(body(event) as SummitState, {
+  const state = body(event) as SummitState;
+  const t0 = Date.now();
+  const next = await runSummitEvent(state, {
     llm: forgeLlm, budget: deps.budget, resolver: deps.resolver, sql: deps.sql, publish: forgeRealtime, queue: forgeQueues,
     loadContext: async () => ({ ...(await loadWork(deps.settings, jiraAsApp, today())), decisions: await listDecisions(deps.sql, { status: 'active' }) }),
     issueExists: exists, newId: newId('DL'), today: today(),
   });
+  console.info(`parley summit ${state.summitId} ${state.phase}#${state.round} -> ${next.phase}#${next.round} in ${Date.now() - t0}ms`);
 }
