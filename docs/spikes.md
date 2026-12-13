@@ -7,7 +7,8 @@
 | KVS | ✅ PASS | `@forge/kvs` get/set, scope `storage:app`. |
 | Async queue → consumer | ✅ PASS | `new Queue({key}).push({body})`; manifest `consumer: - key, queue, function`. Consumer ran within seconds. `timeoutSeconds` only allowed on consumer/scheduledTrigger functions. |
 | Realtime | ⏳ pending | Needs a Custom UI subscriber — verified in Task 14. Publish call compiles and runs in the consumer without error. |
-| Teamwork Graph | ⏳ researching | API shape being confirmed from docs before coding. |
+| Teamwork Graph (read) | 📄 docs confirmed, live test in Task 15 | `api.asUser().requestTeamworkGraph(query, vars, null, null, {})` or `requestTeamworkGraph` from `@forge/bridge`. **asUser only** (asApp undocumented) → usable from UI resolvers, not background triggers. Per-type scopes (`read:graph:issue:jira`, `read:graph:page:confluence`, `read:graph:user:atlassian`); missing scope = silent empty. Curated queries: `jiraWorkItemDevelopmentArtifacts`, `jiraWorkItemHierarchy`, `jiraWorkItemComments`, `confluencePageContributors`… No curated "pages linked to issue" — needs a persisted Cypher query (`customQuery(queryKey)`). |
+| Teamwork Graph (write / connector) | ⚠️ likely blocked | `graph:connector` module + `@forge/teamwork-graph` `graph.setObjects`, object type `atlassian:document`. Reportedly EAP-gated; Jira-installed apps only. Task 20 stays a stretch; attempt only after Task 19. |
 | Bitbucket in same app | ❌ NO | `forge lint`: "Workspace scopes can not be used with site scopes". PR detection cut (spec allows). Demo reversal uses a Jira issue. |
 | Runs on Atlassian | ✅ eligible (v2.2.0) after removing the spike web trigger. Rule: no web triggers in Parley. |
 
