@@ -23,16 +23,23 @@ export async function dealForSummit(sql: Sql, summitId: string): Promise<Deal | 
   return rows[0] ? (JSON.parse(rows[0].body as string) as Deal) : null;
 }
 
+const CLAIM_TTL_MS = 10 * 60_000;
+
 /**
- * Atomic claim: one conditional UPDATE moves the deal to a unique 'applying:<token>' status; only the caller that
- * reads its own token back owns the deal. Works on MySQL/TiDB and SQLite without needing affected-row counts.
+ * Atomic claim: one conditional UPDATE moves the deal to 'applying:<token>'; only the caller that reads its own token back
+ * owns the deal. The status column is VARCHAR(16), so the token is cut to 7 characters ('applying:' + 7 = 16): Forge SQL
+ * truncates longer values silently, which made every read-back miss. A claim older than 10 minutes (or untimed, from
+ * before claims were timed) is treated as abandoned and can be taken over.
  */
-export async function claimDeal(sql: Sql, id: string, token: string): Promise<boolean> {
-  await sql.exec("UPDATE deals SET status = ? WHERE id = ? AND status IN ('proposed', 'contested')", [`applying:${token}`, id]);
-  const { rows } = await sql.exec('SELECT id FROM deals WHERE id = ? AND status = ?', [id, `applying:${token}`]);
+export async function claimDeal(sql: Sql, id: string, token: string, now: Date = new Date()): Promise<boolean> {
+  const status = `applying:${token.slice(0, 7)}`;
+  const stale = new Date(now.getTime() - CLAIM_TTL_MS).toISOString();
+  await sql.exec(`UPDATE deals SET status = ?, claimed_at = ? WHERE id = ? AND (status IN ('proposed', 'contested')
+    OR (status LIKE 'applying:%' AND (claimed_at IS NULL OR claimed_at < ?)))`, [status, now.toISOString(), id, stale]);
+  const { rows } = await sql.exec('SELECT id FROM deals WHERE id = ? AND status = ?', [id, status]);
   return rows.length === 1;
 }
 
 export async function releaseDeal(sql: Sql, d: Deal): Promise<void> {
-  await sql.exec('UPDATE deals SET status = ? WHERE id = ? AND status LIKE ?', [d.status, d.id, 'applying:%']);
+  await sql.exec('UPDATE deals SET status = ?, claimed_at = NULL WHERE id = ? AND status LIKE ?', [d.status, d.id, 'applying:%']);
 }

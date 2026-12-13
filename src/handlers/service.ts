@@ -50,7 +50,7 @@ export async function rejectDeal(dealId: string, deps: { sql: Sql; canEdit: (key
   if (!deal) return { status: 'invalid' };
   const pre = await preflight(deal, deps.canEdit);
   if (!pre.ok) return { status: 'blocked', blocked: pre.blocked };
-  if (!(await claimDeal(deps.sql, deal.id, `reject-${Date.now()}`))) return { status: 'invalid' };
+  if (!(await claimDeal(deps.sql, deal.id, Math.random().toString(36).slice(2)))) return { status: 'invalid' };
   await saveDeal(deps.sql, { ...deal, status: 'rejected' });
   return { status: 'rejected' };
 }

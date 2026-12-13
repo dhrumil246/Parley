@@ -50,7 +50,7 @@ export async function applyDeal(dealId: string, deps: {
   const deal = await getDeal(deps.sql, dealId);
   if (!deal) return { status: 'not_found' };
   if (deal.status === 'invalid' || deal.errors.length || deal.status === 'approved' || deal.status === 'rejected') return { status: 'invalid' };
-  if (!(await claimDeal(deps.sql, deal.id, randomUUID()))) return { status: 'invalid' }; // someone else is applying or applied it
+  if (!(await claimDeal(deps.sql, deal.id, randomUUID().replace(/-/g, '')))) return { status: 'invalid' }; // someone else is applying or applied it
   const pre = await preflight(deal, deps.canEdit);
   if (!pre.ok) { await releaseDeal(deps.sql, deal); return { status: 'blocked', blocked: pre.blocked }; }
 

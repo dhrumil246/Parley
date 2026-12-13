@@ -16,10 +16,21 @@ export const MIGRATIONS: string[] = [
     body TEXT NOT NULL, updated_at VARCHAR(32) NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS reversals (id VARCHAR(64) PRIMARY KEY, item_key VARCHAR(128) NOT NULL, decision_id VARCHAR(64) NOT NULL,
     explanation TEXT NOT NULL, evidence TEXT NOT NULL, status VARCHAR(16) NOT NULL, created_at VARCHAR(32) NOT NULL)`,
+  // v006: claims expire, so a crash mid-approval can't lock a deal forever.
+  `ALTER TABLE deals ADD COLUMN claimed_at VARCHAR(32)`,
 ];
 
 export async function migrate(sql: Sql, dialect: 'mysql' | 'sqlite' = 'mysql'): Promise<void> {
-  for (const m of MIGRATIONS) await sql.exec(dialect === 'sqlite' ? m.replace('INTEGER PRIMARY KEY AUTO_INCREMENT', 'INTEGER PRIMARY KEY AUTOINCREMENT') : m);
+  for (const m of MIGRATIONS) await sql.exec(dialect === 'sqlite' ? sqliteDdl(m) : m);
+}
+
+/**
+ * SQLite ignores VARCHAR lengths, while Forge SQL truncates silently on overflow: a value that's too long passes tests
+ * and corrupts data in production. Tests add a CHECK per VARCHAR column so overflow fails loudly instead.
+ */
+function sqliteDdl(m: string): string {
+  return m.replace('INTEGER PRIMARY KEY AUTO_INCREMENT', 'INTEGER PRIMARY KEY AUTOINCREMENT')
+    .replace(/(\w+) VARCHAR\((\d+)\)/g, (_, col, n) => `${col} VARCHAR(${n}) CHECK (${col} IS NULL OR length(${col}) <= ${n})`);
 }
 
 export const forgeSql: Sql = {
