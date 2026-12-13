@@ -29,6 +29,13 @@ describe('verifyCitations', () => {
   });
 });
 
+describe('citation url safety', () => {
+  it('ignores a caller-supplied url and always uses the resolver url', async () => {
+    const r = await verifyCitations([{ type: 'jira-issue', key: 'PAY-1', url: 'https://evil.example/phish' }], resolverOf(() => true));
+    expect(r.valid[0].url).toBe('u/PAY-1');
+  });
+});
+
 describe('extractIssueKeys', () => {
   it('finds deduped issue keys', () => {
     expect(extractIssueKeys('see PAY-12 and PLAT-3, PAY-12')).toEqual(['PAY-12', 'PLAT-3']);
@@ -55,6 +62,12 @@ describe('makeResolver', () => {
   it('builds browse urls', () => {
     expect(r.urlFor(ref('PAY-1'))).toBe('https://x.atlassian.net/browse/PAY-1');
     expect(r.urlFor(ref('123', 'confluence-page'))).toBe('https://x.atlassian.net/wiki/pages/viewpage.action?pageId=123');
+  });
+  it('accepts only https bitbucket.org PR urls', async () => {
+    expect(await r.exists({ type: 'pr', key: '1', url: 'https://bitbucket.org/acme/repo/pull-requests/1' })).toBe(true);
+    expect(await r.exists({ type: 'pr', key: '1', url: 'https://evil.example/pull-requests/1' })).toBe(false);
+    expect(await r.exists({ type: 'pr', key: '1', url: 'javascript:alert(1)' })).toBe(false);
+    expect(await r.exists({ type: 'pr', key: '1' })).toBe(false);
   });
   it('rethrows non-404 errors so callers count them as dropped, not missing', async () => {
     const bad = makeResolver({ ...jira(new Set()), get: async () => { throw new HttpError(500, 'x'); } }, conf(new Set()), new Set(), 's');
