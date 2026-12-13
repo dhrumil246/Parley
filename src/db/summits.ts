@@ -35,6 +35,8 @@ export async function listTurns(sql: Sql, summitId: string): Promise<Turn[]> {
 }
 
 export async function listSummits(sql: Sql, limit: number): Promise<SummitRecord[]> {
-  const { rows } = await sql.exec('SELECT * FROM summits ORDER BY created_at DESC LIMIT ?', [limit]);
+  // Forge SQL won't bind LIMIT; inline it as a clamped integer so nothing but digits reaches the query.
+  const n = Math.min(100, Math.max(1, Math.floor(Number(limit)) || 20));
+  const { rows } = await sql.exec(`SELECT * FROM summits ORDER BY created_at DESC LIMIT ${n}`);
   return rows.map(fromRow);
 }
