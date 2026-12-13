@@ -89,6 +89,15 @@ describe('whyForItem', () => {
     const w = await whyForItem('PAY-40', { sql, canSee: all });
     expect(w.reversals[0]).toMatchObject({ decisionId: 'D-1', decision: { title: 'No Redis' } });
   });
+  it('names decisions by title in explanations stored before titles were used', async () => {
+    const sql = await memorySql();
+    await upsertDecision(sql, { id: 'D-1', title: 'No Redis', statement: 's', rationale: 'r', decidedBy: null, decidedAt: '2026-01-01', status: 'active',
+      sourceRef: { type: 'confluence-page', key: '7' }, sourceVersion: '1', confidence: 0.9, supersedesId: null, alternativesRejected: [],
+      affectedKeys: [], evidence: [] } as Decision);
+    await createReversal(sql, { itemKey: 'PAY-40', decisionId: 'D-1', explanation: 'Reverses D-1 and [D-9a8b7c6d].', evidence: [] });
+    const [r] = (await whyForItem('PAY-40', { sql, canSee: async () => true })).reversals;
+    expect(r.explanation).toBe('Reverses "No Redis" and another decision.');
+  });
 });
 
 describe('pageEventToChange', () => {

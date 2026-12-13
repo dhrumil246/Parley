@@ -1,3 +1,4 @@
+import { titled } from '../core/decisions/reversal';
 import type { Settings, Team, WorkBucket, Conflict, Decision } from '../core/types';
 import type { Sql } from '../platform/sql';
 import type { Kv } from '../platform/kvs';
@@ -74,6 +75,7 @@ export async function whyForItem(key: string, deps: { sql: Sql; canSee: (d: Deci
   const decisions = await visible(await listDecisions(deps.sql, { affectedKey: key }), deps.canSee);
   const open = (await reversalsForItem(deps.sql, key)).filter((r) => r.status === 'open');
   const withDecision = (await Promise.all(open.map(async (r) => ({ ...r, decision: await getDecision(deps.sql, r.decisionId) }))))
+    .map((r) => (r.decision ? { ...r, explanation: titled(r.explanation, r.decision) } : r))
     .filter((r): r is Reversal & { decision: Decision } => r.decision !== null);
   return { decisions, reversals: await visible(withDecision, (r) => deps.canSee(r.decision)) };
 }

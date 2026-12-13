@@ -45,6 +45,10 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const byTitle = (text: string, matched: Decision, ds: Decision[]) =>
   ds.reduce((t, d) => t.replace(new RegExp(`\\[?\\b${esc(d.id)}\\b\\]?`, 'g'), () => (d.id === matched.id ? `"${d.title}"` : 'another decision')), text);
 
+/** For stored text: names the matched decision, and any other decision id (D- plus hex) becomes "another decision". */
+export const titled = (text: string, matched: Decision) =>
+  byTitle(text, matched, [matched]).replace(/\[?\bD-[0-9a-f]{6,}\b\]?/g, 'another decision');
+
 export async function judgeReversal(itemText: string, candidates: Decision[], deps: { llm: Llm; budget: Budget; resolver: CitationResolver }): Promise<ReversalVerdict> {
   if (!candidates.length) return NONE;
   const list = candidates.map((d) => `[${d.id}] ${d.title} (${d.decidedAt}): ${d.statement} Because: ${d.rationale}`).join('\n');
