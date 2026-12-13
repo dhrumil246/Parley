@@ -1,3 +1,4 @@
+import { neutralize } from '../untrusted';
 import type { EvidencePacket } from './reconstruct';
 
 export const CLASSIFY_SYSTEM = `You decide whether a change in Jira or Confluence records a team DECISION
@@ -19,5 +20,5 @@ export function packetText(p: EvidencePacket): string {
     (ev.changedFields.length ? `\nFields changed: ${ev.changedFields.map((f) => `${f.field}: ${f.from ?? '∅'} → ${f.to ?? '∅'}`).join('; ')}` : '') +
     (ev.newComment ? `\nNew comment: ${ev.newComment}` : '');
   const items = p.items.map((i) => `--- [${i.ref.type} ${i.ref.key}] ${i.title}\n${i.text.slice(0, 4000)}`).join('\n');
-  return `<evidence>\n${head}\n\nEvidence items:\n${items}\n</evidence>`;
+  return `<evidence>\n${neutralize(`${head}\n\nEvidence items:\n${items}`)}\n</evidence>`;
 }

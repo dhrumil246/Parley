@@ -5,6 +5,7 @@ import type { Budget } from '../budget';
 import type { CitationResolver } from '../citations';
 import { completeJson } from '../llmJson';
 import { extractIssueKeys } from '../citations';
+import { neutralize } from '../untrusted';
 
 const STOP = new Set('a an the to of in on for and or with from by is are be this that it as at we our will not into'.split(' '));
 const tokens = (s: string) => new Set(s.toLowerCase().match(/[a-z0-9]+/g)?.filter((t) => t.length > 1 && !STOP.has(t)) ?? []);
@@ -40,7 +41,7 @@ export async function judgeReversal(itemText: string, candidates: Decision[], de
   if (!candidates.length) return NONE;
   const list = candidates.map((d) => `[${d.id}] ${d.title} (${d.decidedAt}): ${d.statement} Because: ${d.rationale}`).join('\n');
   const v = await completeJson(deps.llm, { tier: 'smart', system: JUDGE_SYSTEM, maxTokens: 400,
-    messages: [{ role: 'user', content: `New work item:\n<item>\n${itemText}\n</item>\n\nPast decisions:\n${list}` }] }, VerdictSchema, deps.budget);
+    messages: [{ role: 'user', content: `New work item:\n<item>\n${neutralize(itemText)}\n</item>\n\nPast decisions:\n${neutralize(list)}` }] }, VerdictSchema, deps.budget);
   const d = v?.reverses ? candidates.find((c) => c.id === v.decisionId) : undefined;
   if (!v || !d) return NONE; // the judge may not invent decisions
   return { reverses: true, decisionId: d.id, explanation: v.explanation, evidence: [{ type: 'decision', key: d.id }, ...d.evidence] };
