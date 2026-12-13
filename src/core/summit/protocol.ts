@@ -37,13 +37,13 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
     const { valid, dropped } = await verifyCitations(t.citations, deps.resolver);
     const turn: Turn = { ...t, summitId: state.summitId, citations: valid };
     await appendTurn(deps.sql, turn);
-    await deps.publish.publish(`summit:${state.summitId}`, turn);
+    await deps.publish.publish(`summit:${state.summitId}`, { summitId: turn.summitId, round: turn.round, kind: turn.kind });
     if (dropped.length) await sys(`${dropped.length} unsupported citation${dropped.length > 1 ? 's' : ''} removed from ${t.speaker}.`, t.round);
   };
   const sys = async (content: string, round = state.round) => {
     const turn: Turn = { summitId: state.summitId, round, speaker: 'Parley', kind: 'system', content, citations: [] };
     await appendTurn(deps.sql, turn);
-    await deps.publish.publish(`summit:${state.summitId}`, turn);
+    await deps.publish.publish(`summit:${state.summitId}`, { summitId: turn.summitId, round: turn.round, kind: turn.kind });
   };
   const finish = async (status: SummitStatus, message?: string): Promise<SummitState> => {
     if (message) await sys(message);

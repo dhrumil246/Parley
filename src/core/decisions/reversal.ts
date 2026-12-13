@@ -47,17 +47,7 @@ export async function judgeReversal(itemText: string, candidates: Decision[], de
   return { reverses: true, decisionId: d.id, explanation: v.explanation, evidence: [{ type: 'decision', key: d.id }, ...d.evidence] };
 }
 
-export function reversalComment(v: ReversalVerdict, d: Decision, appUrl: string): string {
-  const links = d.evidence.map((e) => `- ${e.url ?? `${e.type} ${e.key}`}`).join('\n');
-  return [
-    'Parley: this may reverse a past decision.',
-    '',
-    `Decision: ${d.title} (decided ${d.decidedAt}${d.decidedBy ? ` by ${d.decidedBy}` : ''})`,
-    `Why: ${d.rationale}`,
-    v.explanation,
-    '',
-    links ? `Evidence:\n${links}` : '',
-    '',
-    `Override with reason or reconsider in Parley: ${appUrl}`,
-  ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+/** The comment is readable by everyone who can see the issue, who may not see the decision's sources: details stay in Parley, behind a per-user check. */
+export function reversalComment(appUrl: string): string {
+  return ['Parley: this issue may reverse a recorded team decision.', '', `Override with reason or reconsider in Parley: ${appUrl}`].join('\n');
 }

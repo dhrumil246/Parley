@@ -57,12 +57,11 @@ describe('judgeReversal', () => {
 });
 
 describe('reversalComment', () => {
-  it('names the decision, date, evidence and the next step', () => {
-    const c = reversalComment({ reverses: true, decisionId: 'D-1', explanation: 'Re-adds Redis.', evidence: redis.evidence }, redis, 'https://app');
-    expect(c).toContain('Remove Redis from checkout');
-    expect(c).toContain('2026-03-03');
-    expect(c).toContain('https://x/browse/PLAT-9');
-    expect(c).toContain('Override with reason or reconsider in Parley');
+  it('points to Parley without echoing decision content (issue viewers may not see its sources)', () => {
+    const c = reversalComment('https://app');
+    expect(c).toContain('Override with reason or reconsider in Parley: https://app');
+    expect(c).not.toContain('Remove Redis');
+    expect(c).not.toContain('PLAT-9');
   });
 });
 

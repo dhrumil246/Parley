@@ -17,7 +17,7 @@ export interface PipelineDeps {
 }
 
 /** One change: maybe record a decision, then check whether the item reverses an active decision. */
-export async function processChange(c: ChangeEvent & { created?: boolean }, deps: PipelineDeps): Promise<{ decision?: 'inserted' | 'duplicate'; reversal: boolean }> {
+export async function processChange(c: ChangeEvent & { created?: boolean }, deps: PipelineDeps, opts: { checkReversal?: boolean } = {}): Promise<{ decision?: 'inserted' | 'duplicate'; reversal: boolean }> {
   const packet = await buildPacket(c, { jira: deps.jira, confluence: deps.confluence, allowedProjects: deps.settings.enabledProjects });
   const out: { decision?: 'inserted' | 'duplicate'; reversal: boolean } = { reversal: false };
 
@@ -26,7 +26,7 @@ export async function processChange(c: ChangeEvent & { created?: boolean }, deps
     if (d) out.decision = await upsertDecision(deps.sql, d);
   }
 
-  if (c.source.type !== 'jira-issue') return out;
+  if (c.source.type !== 'jira-issue' || opts.checkReversal === false) return out;
   const active = (await listDecisions(deps.sql, { status: 'active' })).filter((d) => d.sourceRef.key !== c.source.key && !d.affectedKeys.includes(c.source.key));
   const itemText = [c.title, ...packet.items.filter((i) => i.ref.key === c.source.key).map((i) => i.text)].join('\n');
   const candidates = rankCandidates(itemText, active);
@@ -39,8 +39,7 @@ export async function processChange(c: ChangeEvent & { created?: boolean }, deps
   out.reversal = true;
 
   if (deps.settings.commentProjects.includes(c.projectOrSpace)) {
-    const d = active.find((x) => x.id === v.decisionId)!;
-    const body = { type: 'doc', version: 1, content: reversalComment(v, d, deps.appUrl).split('\n').map((line) =>
+    const body = { type: 'doc', version: 1, content: reversalComment(deps.appUrl).split('\n').map((line) =>
       line ? { type: 'paragraph', content: [{ type: 'text', text: line }] } : { type: 'paragraph', content: [] }) };
     await deps.jira.post(`/rest/api/3/issue/${encodeURIComponent(c.source.key)}/comment`, { body });
   }

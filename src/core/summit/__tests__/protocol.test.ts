@@ -58,6 +58,8 @@ describe('summit protocol', () => {
     const turns = await listTurns(sql, end.summitId);
     expect(turns.filter((t) => t.kind !== 'system').map((t) => t.kind)).toEqual(['position', 'position', 'proposal', 'accept', 'accept']);
     expect(published.filter((p) => p.channel === `summit:${end.summitId}`).length).toBe(turns.length);
+    // global channels are readable by any app user: publish a refresh signal only, never turn content
+    for (const p of published) expect(Object.keys(p.payload).sort()).toEqual(['kind', 'round', 'summitId']);
     const deal = (await getDeal(sql, 'deal-1'))!;
     expect(deal.status).toBe('proposed');
     expect(deal.forecastAfter!.expectedSlips).toBeLessThanOrEqual(deal.forecastBefore!.expectedSlips);

@@ -45,3 +45,11 @@ export function cleanSettings(s: Settings): Settings {
 }
 
 export function isAdminResponse(r: any): boolean { return r?.permissions?.ADMINISTER?.havePermission === true; }
+
+/** Confluence page product event → ChangeEvent; the page version number keeps duplicate deliveries idempotent. */
+export function pageEventToChange(e: any): ChangeEvent | null {
+  const c = e?.content;
+  if (!c?.id || !c.space?.key) return null;
+  return { source: { type: 'confluence-page', key: String(c.id) }, version: `v${c.version?.number ?? 0}`, projectOrSpace: c.space.key,
+    title: c.title ?? String(c.id), changedFields: [] };
+}
