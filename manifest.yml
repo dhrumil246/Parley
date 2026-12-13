@@ -1,4 +1,58 @@
 modules:
+  jira:globalPage:
+    - key: parley-app
+      resource: main
+      resolver:
+        function: resolver
+      title: Parley
+      icon: resource:main;icon.svg
+  jira:issuePanel:
+    - key: parley-why-issue
+      resource: main
+      resolver:
+        function: resolver
+      title: Why is this like this?
+      icon: resource:main;icon.svg
+  trigger:
+    - key: jira-events
+      function: on-jira-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
+    - key: page-events
+      function: on-page-event
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+  consumer:
+    - key: decision-extract-consumer
+      queue: decision-extract
+      function: decision-extract
+    - key: summit-round-consumer
+      queue: summit-round
+      function: summit-round
+    - key: history-scan-consumer
+      queue: history-scan
+      function: history-scan
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-jira-event
+      handler: index.onJiraEvent
+    - key: on-page-event
+      handler: index.onPageEvent
+    - key: decision-extract
+      handler: index.decisionExtract
+      timeoutSeconds: 300
+    - key: summit-round
+      handler: index.summitRound
+      timeoutSeconds: 900
+    - key: history-scan
+      handler: index.historyScan
+      timeoutSeconds: 900
   sql:
     - key: main
       engine: mysql
@@ -6,6 +60,9 @@ modules:
     - key: parley-llm
       model:
         - claude
+resources:
+  - key: main
+    path: static/app/dist
 app:
   id: ari:cloud:ecosystem::app/91c28169-84d2-4db5-985f-188a8aaba84e
   runtime:
@@ -15,3 +72,9 @@ app:
 permissions:
   scopes:
     - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:page:confluence
+    - read:space:confluence

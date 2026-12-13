@@ -2,3 +2,5 @@ node_modules/
 dist/
 .env
 .superpowers/
+static/app/dist
+static/app/node_modules
