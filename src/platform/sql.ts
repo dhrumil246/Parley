@@ -21,3 +21,21 @@ export const MIGRATIONS: string[] = [
 export async function migrate(sql: Sql, dialect: 'mysql' | 'sqlite' = 'mysql'): Promise<void> {
   for (const m of MIGRATIONS) await sql.exec(dialect === 'sqlite' ? m.replace('INTEGER PRIMARY KEY AUTO_INCREMENT', 'INTEGER PRIMARY KEY AUTOINCREMENT') : m);
 }
+
+export const forgeSql: Sql = {
+  async exec(query, params = []) {
+    const { sql } = await import('@forge/sql');
+    const stmt = sql.prepare<Record<string, unknown>>(query);
+    const res = await (params.length ? stmt.bindParams(...(params as never[])) : stmt).execute();
+    const rows = (res as { rows?: unknown }).rows;
+    return { rows: Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [] };
+  },
+};
+
+/** Forge SQL only accepts DDL through its migration runner; each statement runs once per install, by name. */
+export async function forgeMigrate(): Promise<string[]> {
+  const { migrationRunner } = await import('@forge/sql');
+  let runner = migrationRunner;
+  MIGRATIONS.forEach((m, i) => { runner = runner.enqueue(`v${String(i + 1).padStart(3, '0')}`, m); });
+  return runner.run();
+}

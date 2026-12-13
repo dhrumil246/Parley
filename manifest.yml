@@ -1,0 +1,29 @@
+modules:
+  webtrigger:
+    - key: spike-trigger
+      function: spike
+  consumer:
+    - key: summit-round-consumer
+      queue: summit-round
+      function: spike-consumer
+  function:
+    - key: spike
+      handler: handlers/spike.handler
+    - key: spike-consumer
+      handler: handlers/spike.consumer
+  sql:
+    - key: main
+      engine: mysql
+  llm:
+    - key: parley-llm
+      model:
+        - claude
+app:
+  id: ari:cloud:ecosystem::app/91c28169-84d2-4db5-985f-188a8aaba84e
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+permissions:
+  scopes:
+    - storage:app
