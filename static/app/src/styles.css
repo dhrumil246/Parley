@@ -141,3 +141,5 @@ td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle;
   .table::before { display: none; }
   .team-row { grid-template-columns: 1fr 1fr; }
 }
+.ruled-out { margin-bottom: 8px; }
+.ruled-out ul { margin: 2px 0 0; padding-left: 18px; }

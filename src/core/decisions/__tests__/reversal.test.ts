@@ -43,6 +43,12 @@ describe('judgeReversal', () => {
     const llm = new FakeLlm(['{"reverses":true,"decisionId":"D-999","explanation":"made up"}']);
     expect((await judgeReversal('Add Redis cache to checkout', [redis], deps(llm))).reverses).toBe(false);
   });
+  it('names decisions by title, not internal id, in the explanation', async () => {
+    const other = { ...redis, id: 'D-2', title: 'Freeze pricing API' };
+    const llm = new FakeLlm(['{"reverses":true,"decisionId":"D-1","explanation":"Contradicts D-1 [D-1] and also touches D-2."}']);
+    const v = await judgeReversal('Add Redis cache to checkout', [redis, other], deps(llm));
+    expect(v.explanation).toBe('Contradicts "Remove Redis from checkout" "Remove Redis from checkout" and also touches "Freeze pricing API".');
+  });
   it('returns the decision and its evidence on a real reversal', async () => {
     const llm = new FakeLlm(['{"reverses":true,"decisionId":"D-1","explanation":"Re-adds Redis to checkout."}']);
     const v = await judgeReversal('Add Redis cache to checkout', [redis], deps(llm));

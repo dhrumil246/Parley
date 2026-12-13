@@ -20,7 +20,8 @@ export function DecisionEntry({ d }: { d: Decision }) {
       <h3>{d.title}</h3>
       <p className="statement">{d.statement}</p>
       <p><b>Why:</b> {d.rationale}</p>
-      {d.alternativesRejected.length > 0 && <p><b>Ruled out:</b> {d.alternativesRejected.join('; ')}</p>}
+      {d.alternativesRejected.length > 0 && <div className="ruled-out"><b>Ruled out</b>
+        <ul>{d.alternativesRejected.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
       <p className="meta">{decidedLine(d)}</p>
       <Cites refs={d.evidence} />
     </article>
