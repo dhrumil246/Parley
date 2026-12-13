@@ -5,6 +5,7 @@ import { Budget } from '../../core/budget';
 import { FakeLlm, MemoryKv, memorySql } from '../../test/fakes';
 import { upsertDecision } from '../../db/decisions';
 import { saveDeal } from '../../db/deals';
+import { createSummit } from '../../db/summits';
 import { createReversal } from '../../db/reversals';
 import type { Deal, Decision } from '../../core/types';
 
@@ -22,6 +23,7 @@ async function deps(over: Partial<RovoDeps> = {}): Promise<RovoDeps> {
     withUrls: (d) => ({ ...d, evidence: d.evidence.map((e) => ({ ...e, url: `https://site/browse/${e.key}` })) }),
     start: async () => ({ summitId: 'S-1', conflicts: [{ id: 'c', kind: 'dependency', teamIds: [], bucketIds: [], description: 'PAY-1 waits on CORE-1', evidence: [] }] }),
     issueText: async (k) => `${k}: Add Redis cache to checkout`,
+    assertBrowses: async () => {},
     llm: new FakeLlm([]), budget: new Budget(new MemoryKv(), { dailyTokenCap: 1e9, killSwitch: false }),
     resolver: { exists: async () => true, urlFor: (r) => `https://site/browse/${r.key}` },
     ...over,
@@ -46,6 +48,17 @@ describe('Rovo actions', () => {
     expect(out).toContain('3.8 → 0.9');
     expect(out).toContain('Remove Redis from checkout'); // respected decision by title
     expect(out).toContain('(https://site/jira/apps/a/e)');
+  });
+  it('explainDeal checks every project the deal and its summit touch, and hides reasons for hidden decisions', async () => {
+    const seen: string[][] = [];
+    const d = await deps({ assertBrowses: async (ks) => { seen.push(ks); } });
+    await createSummit(d.sql, { trigger: 'manual', status: 'done', agenda: [{ id: 'c', kind: 'dependency', teamIds: [], bucketIds: ['APP-1'], description: 'x', evidence: [] }] })
+      .then((s) => saveDeal(d.sql, { id: 'DL-2', summitId: s.id, status: 'proposed', errors: [], respects: [], forecastBefore: null, forecastAfter: null,
+        overrides: [{ decisionId: 'D-2', justification: 'SECRET REASON' }],
+        operations: [{ kind: 'addLink', fromKey: 'CORE-1', toKey: 'PAY-1', linkType: 'blocks', rationale: 'r', evidence: [] }] } as Deal));
+    const out = await rovoExplainDeal({ dealId: 'DL-2' }, d);
+    expect(new Set(seen.flat())).toEqual(new Set(['APP', 'CORE', 'PAY']));
+    expect(out).not.toContain('SECRET REASON');
   });
   it('whyIsThis cites decisions with links and hides ones the user cannot see', async () => {
     const d = await deps();

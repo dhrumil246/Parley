@@ -172,6 +172,7 @@ async function rovoDeps(): Promise<RovoDeps> {
   const v = await userView(sql, s.siteUrl);
   const settings = await getSettings(forgeKv);
   return {
+    assertBrowses: async (ks) => assertBrowses(ks.concat(await teamProjects())),
     sql, appUrl: s.appUrl, canSee: v.canSee, withUrls: v.withUrls, resolver: v.resolver, llm: forgeLlm, budget: new Budget(forgeKv, settings),
     start: async () => { await assertBrowses(await teamProjects()); return startSummit({ sql, queue: forgeQueues, work: userWork, today: today(), trigger: 'manual' }); },
     issueText: async (key) => {
@@ -185,7 +186,7 @@ const rovo = (fn: (p: any, d: RovoDeps) => Promise<string>) => async (payload: a
   catch (e) { console.error('parley rovo action failed', e); return `Parley could not do that: ${(e as Error).message}`; }
 };
 export const rovoStart = rovo(rovoStartSummit);
-export const rovoDeal = rovo(async (p, d) => { await assertBrowses(await teamProjects()); return rovoExplainDeal(p, d); });
+export const rovoDeal = rovo(rovoExplainDeal);
 export const rovoWhy = rovo(rovoWhyIsThis);
 export const rovoDecisions = rovo(rovoListDecisions);
 export const rovoReversal = rovo(rovoCheckReversal);

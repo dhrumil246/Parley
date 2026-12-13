@@ -7,6 +7,7 @@ import { describeOp } from '../core/summit/protocol';
 import { rankCandidates, judgeReversal } from '../core/decisions/reversal';
 import { getDecision, listDecisions } from '../db/decisions';
 import { getDeal, pendingDeals } from '../db/deals';
+import { getSummit } from '../db/summits';
 import { whyForItem } from './service';
 
 /**
@@ -19,6 +20,8 @@ export interface RovoDeps {
   withUrls: (d: Decision) => Decision & { evidence: (EvidenceRef & { url?: string })[] };
   start: () => Promise<{ summitId: string; conflicts: Conflict[] }>;
   issueText: (key: string) => Promise<string>;
+  /** Throws unless the user can browse every listed project (same gate as opening a summit). */
+  assertBrowses: (projectKeys: string[]) => Promise<void>;
   llm: Llm; budget: Budget; resolver: CitationResolver;
 }
 
@@ -44,15 +47,17 @@ export async function rovoStartSummit(_: unknown, d: RovoDeps): Promise<string> 
 export async function rovoExplainDeal(p: { dealId?: string }, d: RovoDeps): Promise<string> {
   const deal = p.dealId ? await getDeal(d.sql, p.dealId) : (await pendingDeals(d.sql))[0] ?? null;
   if (!deal) return 'No deals yet. Ask me to start a summit.';
-  const named = async (id: string) => {
-    const dec = await getDecision(d.sql, id);
-    return dec && (await d.canSee(dec)) ? `"${dec.title}"` : 'a decision you cannot see';
-  };
+  const summit = await getSummit(d.sql, deal.summitId);
+  const keys = [...(summit?.agenda ?? []).flatMap((c) => c.bucketIds),
+    ...deal.operations.flatMap((o) => ('projectKey' in o ? [o.projectKey] : 'issueKey' in o ? [o.issueKey] : [o.fromKey, o.toKey]))];
+  await d.assertBrowses([...new Set(keys.map((k) => k.split('-')[0]))]);
+  const seen = async (id: string) => { const dec = await getDecision(d.sql, id); return dec && (await d.canSee(dec)) ? dec : null; };
+  const named = async (id: string) => { const dec = await seen(id); return dec ? `"${dec.title}"` : 'a decision you cannot see'; };
   const lines = [`Deal ${deal.id} (${deal.status}):`, ...deal.operations.map((o) => `- ${describeOp(o)}: ${o.rationale}`)];
   if (deal.forecastBefore && deal.forecastAfter)
     lines.push(`Expected slips: ${deal.forecastBefore.expectedSlips.toFixed(1)} → ${deal.forecastAfter.expectedSlips.toFixed(1)}`);
   if (deal.respects.length) lines.push(`Respects: ${(await Promise.all(deal.respects.map(named))).join(', ')}`);
-  for (const o of deal.overrides) lines.push(`Overrides ${await named(o.decisionId)}: ${o.justification}`);
+  for (const o of deal.overrides) lines.push((await seen(o.decisionId)) ? `Overrides ${await named(o.decisionId)}: ${o.justification}` : 'Overrides a decision you cannot see.');
   lines.push(`Nothing changes in Jira until someone approves it: ${link(d)}`);
   return lines.join('\n');
 }
