@@ -26,15 +26,18 @@ const def = (name: string, fn: (r: Req) => Promise<unknown>) =>
   resolver.define(name, async (r: Req) => { await rememberSite(r.context); return fn(r); });
 
 const isAdmin = async () => isAdminResponse(await jiraAsUser().get('/rest/api/3/mypermissions?permissions=ADMINISTER').catch(() => null));
-/** Summit and forecast data span every team project: only people who can browse all of them see it. */
-async function assertSeesTeams() {
-  const s = await getSettings(forgeKv);
-  for (const t of s.teams) {
-    const r = await jiraAsUser().get<any>(`/rest/api/3/mypermissions?projectKey=${encodeURIComponent(t.projectKey)}&permissions=BROWSE_PROJECTS`).catch(() => null);
-    if (r?.permissions?.BROWSE_PROJECTS?.havePermission !== true) throw new Error(`You need access to project ${t.projectKey} to see Parley summits.`);
+/** Summit and forecast data span every team project: only people who can browse all of them see it. Fails closed. */
+async function assertBrowses(projectKeys: string[]) {
+  if (!projectKeys.length) throw new Error('Parley has no teams set up yet. An admin can add them in Settings.');
+  for (const k of new Set(projectKeys)) {
+    const r = await jiraAsUser().get<any>(`/rest/api/3/mypermissions?projectKey=${encodeURIComponent(k)}&permissions=BROWSE_PROJECTS`).catch(() => null);
+    if (r?.permissions?.BROWSE_PROJECTS?.havePermission !== true) throw new Error(`You need access to project ${k} to see Parley summits.`);
   }
 }
-const gated = (fn: (r: Req) => Promise<unknown>) => async (r: Req) => { await assertSeesTeams(); return fn(r); };
+const teamProjects = async () => (await getSettings(forgeKv)).teams.map((t) => t.projectKey);
+/** Also checks the projects a stored summit actually covered, in case teams changed since it ran. */
+const summitProjects = (agenda: { bucketIds: string[] }[]) => agenda.flatMap((c) => c.bucketIds.map((b) => b.split('-')[0]));
+const gated = (fn: (r: Req) => Promise<unknown>) => async (r: Req) => { await assertBrowses(await teamProjects()); return fn(r); };
 const userWork = async () => loadWork(await getSettings(forgeKv), jiraAsUser(), today());
 
 def('getSettings', async () => ({ settings: await getSettings(forgeKv), isAdmin: await isAdmin() }));
@@ -55,7 +58,10 @@ def('startSummit', gated(async () => startSummit({ sql: await db(), queue: forge
 def('listSummits', gated(async () => listSummits(await db(), 20)));
 def('getSummit', gated(async ({ payload }) => {
   const sql = await db();
-  return { summit: await getSummit(sql, payload.id), turns: await listTurns(sql, payload.id), deal: await dealForSummit(sql, payload.id) };
+  const summit = await getSummit(sql, String(payload.id));
+  if (!summit) return { summit: null, turns: [], deal: null };
+  await assertBrowses(summitProjects(summit.agenda).concat(await teamProjects()));
+  return { summit, turns: await listTurns(sql, summit.id), deal: await dealForSummit(sql, summit.id) };
 }));
 def('pendingDeals', gated(async () => pendingDeals(await db())));
 def('approveDeal', async ({ payload, context }) => {
