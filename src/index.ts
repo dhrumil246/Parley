@@ -7,7 +7,7 @@ import { jiraAsApp, jiraAsUser } from './platform/jira';
 import { loadWork } from './platform/workLoader';
 import { getSettings, saveSettings } from './db/settings';
 import { getSummit, listSummits, listTurns } from './db/summits';
-import { getDeal, pendingDeals, dealForSummit, claimDeal, saveDeal } from './db/deals';
+import { pendingDeals, dealForSummit } from './db/deals';
 import { listDecisions } from './db/decisions';
 import { getReversal, overrideReversal, setReversalStatus } from './db/reversals';
 import { runSummitEvent, type SummitState } from './core/summit/protocol';
@@ -16,7 +16,8 @@ import { HttpError } from './platform/jira';
 import { cleanSettings, isAdminResponse, jiraEventToChange, pageEventToChange, shouldEnqueue } from './handlers/logic';
 import { prefilter } from './core/decisions/prefilter';
 import { processChange } from './handlers/pipeline';
-import { startSummit, approveDeal, whyForItem, forecastWork, scanStep, type ScanState } from './handlers/service';
+import { startSummit, approveDeal, rejectDeal, editCheck, whyForItem, forecastWork, scanStep, type ScanState } from './handlers/service';
+import { getDecision } from './db/decisions';
 import { db, appDeps, rememberSite, userView, newId, today } from './handlers/deps';
 
 const resolver = new Resolver();
@@ -25,6 +26,15 @@ const def = (name: string, fn: (r: Req) => Promise<unknown>) =>
   resolver.define(name, async (r: Req) => { await rememberSite(r.context); return fn(r); });
 
 const isAdmin = async () => isAdminResponse(await jiraAsUser().get('/rest/api/3/mypermissions?permissions=ADMINISTER').catch(() => null));
+/** Summit and forecast data span every team project: only people who can browse all of them see it. */
+async function assertSeesTeams() {
+  const s = await getSettings(forgeKv);
+  for (const t of s.teams) {
+    const r = await jiraAsUser().get<any>(`/rest/api/3/mypermissions?projectKey=${encodeURIComponent(t.projectKey)}&permissions=BROWSE_PROJECTS`).catch(() => null);
+    if (r?.permissions?.BROWSE_PROJECTS?.havePermission !== true) throw new Error(`You need access to project ${t.projectKey} to see Parley summits.`);
+  }
+}
+const gated = (fn: (r: Req) => Promise<unknown>) => async (r: Req) => { await assertSeesTeams(); return fn(r); };
 const userWork = async () => loadWork(await getSettings(forgeKv), jiraAsUser(), today());
 
 def('getSettings', async () => ({ settings: await getSettings(forgeKv), isAdmin: await isAdmin() }));
@@ -41,24 +51,18 @@ def('budgetStatus', async () => {
 def('listProjects', async () => ((await jiraAsUser().get<any>('/rest/api/3/project/search?maxResults=100')).values ?? [])
   .map((p: any) => ({ key: p.key, name: p.name })));
 
-def('startSummit', async () => startSummit({ sql: await db(), queue: forgeQueues, work: userWork, today: today(), trigger: 'manual' }));
-def('listSummits', async () => listSummits(await db(), 20));
-def('getSummit', async ({ payload }) => {
+def('startSummit', gated(async () => startSummit({ sql: await db(), queue: forgeQueues, work: userWork, today: today(), trigger: 'manual' })));
+def('listSummits', gated(async () => listSummits(await db(), 20)));
+def('getSummit', gated(async ({ payload }) => {
   const sql = await db();
   return { summit: await getSummit(sql, payload.id), turns: await listTurns(sql, payload.id), deal: await dealForSummit(sql, payload.id) };
-});
-def('pendingDeals', async () => pendingDeals(await db()));
+}));
+def('pendingDeals', gated(async () => pendingDeals(await db())));
 def('approveDeal', async ({ payload, context }) => {
   const s = await getSettings(forgeKv);
   return approveDeal(String(payload.dealId), { sql: await db(), jira: jiraAsUser(), teams: s.teams, approverId: context.accountId, newId: newId('D') });
 });
-def('rejectDeal', async ({ payload }) => {
-  const sql = await db();
-  const deal = await getDeal(sql, String(payload.dealId));
-  if (!deal || !(await claimDeal(sql, deal.id, `reject-${Date.now()}`))) return { status: 'invalid' };
-  await saveDeal(sql, { ...deal, status: 'rejected' });
-  return { status: 'rejected' };
-});
+def('rejectDeal', async ({ payload }) => rejectDeal(String(payload.dealId), { sql: await db(), canEdit: editCheck(jiraAsUser()) }));
 
 def('listDecisions', async ({ context }) => {
   const sql = await db();
@@ -72,24 +76,41 @@ def('whyForItem', async ({ payload, context }) => {
   if (!key) return { decisions: [], reversals: [] };
   const sql = await db();
   const v = await userView(sql, (await rememberSite(context)).siteUrl);
+  if (!(await v.resolver.exists({ type: 'jira-issue', key }).catch(() => false))) return { key, decisions: [], reversals: [] };
   const w = await whyForItem(key, { sql, canSee: v.canSee });
   return { key, decisions: w.decisions.map(v.withUrls), reversals: w.reversals.map((r) => ({ ...r, decision: v.withUrls(r.decision) })) };
 });
-def('overrideReversal', async ({ payload, context }) =>
-  overrideReversal(await db(), String(payload.reversalId), String(payload.justification ?? ''), { newId: newId('D'), decidedBy: context.accountId }));
-def('reconsider', async ({ payload }) => {
+/** Acting on a reversal needs edit rights on the flagged issue and sight of the decision it reverses. */
+async function ownReversal(sql: Awaited<ReturnType<typeof db>>, id: string, context: any) {
+  const r = await getReversal(sql, id);
+  const d = r && (await getDecision(sql, r.decisionId));
+  if (!r || !d) throw new Error('This flag no longer exists.');
+  const v = await userView(sql, (await rememberSite(context)).siteUrl);
+  if (!(await v.canSee(d)) || !(await editCheck(jiraAsUser())(r.itemKey))) throw new Error(`You need edit access to ${r.itemKey} and to the decision's source.`);
+  return r;
+}
+def('overrideReversal', async ({ payload, context }) => {
   const sql = await db();
-  if (!(await getReversal(sql, String(payload.reversalId)))) return { status: 'not_found' };
-  await setReversalStatus(sql, String(payload.reversalId), 'reconsidered');
+  const r = await ownReversal(sql, String(payload.reversalId), context);
+  return overrideReversal(sql, r.id, String(payload.justification ?? ''), { newId: newId('D'), decidedBy: context.accountId });
+});
+def('reconsider', async ({ payload, context }) => {
+  const sql = await db();
+  const r = await ownReversal(sql, String(payload.reversalId), context);
+  await setReversalStatus(sql, r.id, 'reconsidered');
   return { status: 'reconsidered' };
 });
 
-def('getForecast', async () => {
+def('getForecast', gated(async () => {
   const w = await userWork();
   return { ...forecastWork(w, today()), buckets: w.buckets, teams: w.teams, estimated: w.estimated };
-});
+}));
 def('startHistoryScan', async () => {
+  if (!(await isAdmin())) throw new Error('Only Jira admins can start a history scan.');
+  const cur = await forgeKv.get<ScanState>(`scan:${(await forgeKv.get<string>('scan:current')) ?? ''}`);
+  if (cur && cur.phase !== 'done') return { id: cur.id };
   const id = `scan-${Date.now()}`;
+  await forgeKv.set('scan:current', id);
   await forgeKv.set(`scan:${id}`, { id, phase: 'issues', processed: 0, found: 0 });
   await forgeQueues.push('history-scan', { id, phase: 'issues', processed: 0 });
   return { id };

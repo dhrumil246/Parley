@@ -98,3 +98,23 @@ describe('pageEventToChange', () => {
     expect(pageEventToChange({ content: {} })).toBeNull();
   });
 });
+
+import { makeCanSee, rejectDeal } from '../service';
+describe('makeCanSee', () => {
+  const base = { id: 'D-2', title: 't', statement: 's', rationale: 'r', decidedBy: null, decidedAt: '2026-01-01', status: 'active',
+    sourceVersion: '1', confidence: 1, supersedesId: null, alternativesRejected: [], evidence: [] } as unknown as Decision;
+  it('treats a deal-born decision as visible only when every affected issue is', async () => {
+    const seen = new Set(['PAY-1']);
+    const canSee = makeCanSee({ exists: async (r) => seen.has(r.key), urlFor: () => '' });
+    expect(await canSee({ ...base, sourceRef: { type: 'decision', key: 'DL-1' }, affectedKeys: ['PAY-1', 'PLAT-1'] })).toBe(false);
+    expect(await canSee({ ...base, sourceRef: { type: 'decision', key: 'DL-1' }, affectedKeys: ['PAY-1'] })).toBe(true);
+    expect(await canSee({ ...base, sourceRef: { type: 'jira-issue', key: 'PLAT-1' }, affectedKeys: [] })).toBe(false);
+  });
+});
+describe('rejectDeal', () => {
+  it('requires edit rights on the deal issues, like approval', async () => {
+    const sql = await memorySql(); await saveDeal(sql, deal);
+    expect(await rejectDeal('DL-1', { sql, canEdit: async () => false })).toEqual({ status: 'blocked', blocked: ['PAY-2'] });
+    expect(await rejectDeal('DL-1', { sql, canEdit: async () => true })).toEqual({ status: 'rejected' });
+  });
+});

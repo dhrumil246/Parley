@@ -6,7 +6,9 @@ import type { JiraClient } from '../platform/jira';
 import { simulate } from '../core/forecast/montecarlo';
 import { detectConflicts } from '../core/summit/conflicts';
 import { initialState } from '../core/summit/protocol';
-import { applyDeal } from '../core/summit/jiraOps';
+import { applyDeal, preflight } from '../core/summit/jiraOps';
+import type { CitationResolver } from '../core/citations';
+import { getDeal, claimDeal, saveDeal } from '../db/deals';
 import { adfToText } from '../core/decisions/reconstruct';
 import { createSummit } from '../db/summits';
 import { listDecisions, getDecision } from '../db/decisions';
@@ -29,12 +31,36 @@ export async function startSummit(deps: { sql: Sql; queue: Enqueuer; work: () =>
 }
 
 /** `jira` is the approver's asUser client: Jira's own permissions guard both the preflight and every write. */
+export const editCheck = (jira: JiraClient) => async (key: string) => {
+  const r = await jira.get<any>(`/rest/api/3/mypermissions?issueKey=${encodeURIComponent(key)}&permissions=EDIT_ISSUES`).catch(() => null);
+  return r?.permissions?.EDIT_ISSUES?.havePermission === true;
+};
+
 export function approveDeal(dealId: string, deps: { sql: Sql; jira: JiraClient; teams: Team[]; approverId: string; newId: () => string }) {
-  const canEdit = async (key: string) => {
-    const r = await deps.jira.get<any>(`/rest/api/3/mypermissions?issueKey=${encodeURIComponent(key)}&permissions=EDIT_ISSUES`).catch(() => null);
-    return r?.permissions?.EDIT_ISSUES?.havePermission === true;
+  return applyDeal(dealId, { ...deps, canEdit: editCheck(deps.jira) });
+}
+
+/** Rejecting needs the same rights as approving: edit access to every issue the deal touches. */
+export async function rejectDeal(dealId: string, deps: { sql: Sql; canEdit: (key: string) => Promise<boolean> }):
+  Promise<{ status: 'rejected' | 'blocked' | 'invalid'; blocked?: string[] }> {
+  const deal = await getDeal(deps.sql, dealId);
+  if (!deal) return { status: 'invalid' };
+  const pre = await preflight(deal, deps.canEdit);
+  if (!pre.ok) return { status: 'blocked', blocked: pre.blocked };
+  if (!(await claimDeal(deps.sql, deal.id, `reject-${Date.now()}`))) return { status: 'invalid' };
+  await saveDeal(deps.sql, { ...deal, status: 'rejected' });
+  return { status: 'rejected' };
+}
+
+/** A decision born from a deal has no page to check: it is visible only if every issue it affects is. */
+export function makeCanSee(r: CitationResolver) {
+  const sees = (ref: Parameters<CitationResolver['exists']>[0]) => r.exists(ref).catch(() => false);
+  return async (d: Decision): Promise<boolean> => {
+    if (d.sourceRef.type !== 'decision') return sees(d.sourceRef);
+    if (!d.affectedKeys.length) return false;
+    for (const k of d.affectedKeys) if (!(await sees({ type: 'jira-issue', key: k }))) return false;
+    return true;
   };
-  return applyDeal(dealId, { ...deps, canEdit });
 }
 
 const visible = async <T>(xs: T[], ok: (x: T) => Promise<boolean>) => (await Promise.all(xs.map(async (x) => ((await ok(x)) ? [x] : [])))).flat();

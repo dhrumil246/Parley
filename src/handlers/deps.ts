@@ -10,6 +10,7 @@ import { getSettings } from '../db/settings';
 import { listDecisions } from '../db/decisions';
 import type { Decision } from '../core/types';
 import type { PipelineDeps } from './pipeline';
+import { makeCanSee } from './service';
 
 let migrated: Promise<unknown> | null = null;
 /** Migrations run once per warm runtime; the runner itself skips ones already applied. */
@@ -50,7 +51,7 @@ export async function appDeps(): Promise<PipelineDeps> {
 /** Viewer-side: a decision is shown only if the viewer can open where it came from. */
 export async function userView(sql: Sql, siteUrl: string) {
   const r = await citationResolver(sql, jiraAsUser(), confluenceAsUser(), siteUrl);
-  const canSee = async (d: Decision) => d.sourceRef.type === 'decision' || r.exists(d.sourceRef).catch(() => false);
+  const canSee = makeCanSee(r);
   const withUrls = (d: Decision): Decision => ({ ...d, evidence: d.evidence.map((e) => ({ ...e, url: r.urlFor(e) })) });
   return { canSee, withUrls, resolver: r };
 }
