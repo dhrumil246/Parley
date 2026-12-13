@@ -22,3 +22,17 @@ export async function dealForSummit(sql: Sql, summitId: string): Promise<Deal | 
   const { rows } = await sql.exec('SELECT body FROM deals WHERE summit_id = ? ORDER BY updated_at DESC LIMIT 1', [summitId]);
   return rows[0] ? (JSON.parse(rows[0].body as string) as Deal) : null;
 }
+
+/**
+ * Atomic claim: one conditional UPDATE moves the deal to a unique 'applying:<token>' status; only the caller that
+ * reads its own token back owns the deal. Works on MySQL/TiDB and SQLite without needing affected-row counts.
+ */
+export async function claimDeal(sql: Sql, id: string, token: string): Promise<boolean> {
+  await sql.exec("UPDATE deals SET status = ? WHERE id = ? AND status IN ('proposed', 'contested')", [`applying:${token}`, id]);
+  const { rows } = await sql.exec('SELECT id FROM deals WHERE id = ? AND status = ?', [id, `applying:${token}`]);
+  return rows.length === 1;
+}
+
+export async function releaseDeal(sql: Sql, d: Deal): Promise<void> {
+  await sql.exec('UPDATE deals SET status = ? WHERE id = ? AND status LIKE ?', [d.status, d.id, 'applying:%']);
+}

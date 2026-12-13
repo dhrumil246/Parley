@@ -72,6 +72,20 @@ describe('applyDeal', () => {
     const [d] = await listDecisions(sql);
     expect(d).toMatchObject({ id: 'D-1', sourceRef: { type: 'decision', key: 'deal1' }, affectedKeys: ['PAY-1', 'PAY-3'], decidedBy: 'u1', status: 'active' });
   });
+  it('applies a deal only once under concurrent approvals', async () => {
+    const sql = await memorySql(); await saveDeal(sql, baseDeal);
+    const { jira, writes } = recordingJira();
+    const d = { sql, jira, teams, canEdit: async () => true, approverId: 'u1', newId: () => 'D-1' };
+    const [a, b] = await Promise.all([applyDeal('deal1', d), applyDeal('deal1', d)]);
+    expect([a.status, b.status].sort()).toEqual(['applied', 'invalid']);
+    expect(writes).toHaveLength(2); // two ops, applied once
+  });
+  it('releases the claim when preflight blocks, so the deal can be approved later', async () => {
+    const sql = await memorySql(); await saveDeal(sql, baseDeal);
+    const { jira } = recordingJira();
+    await applyDeal('deal1', { sql, jira, teams, canEdit: async (k) => k !== 'PAY-3', approverId: 'u1', newId: () => 'D-1' });
+    expect((await applyDeal('deal1', { sql, jira, teams, canEdit: async () => true, approverId: 'u1', newId: () => 'D-1' })).status).toBe('applied');
+  });
   it('reports per-op failures without stopping the rest', async () => {
     const sql = await memorySql(); await saveDeal(sql, baseDeal);
     const jira: JiraClient = { get: async () => ({}) as never, post: async () => ({}) as never,

@@ -1,7 +1,8 @@
 import type { Deal, Decision, Operation, Team } from '../types';
 import type { JiraClient } from '../../platform/jira';
 import type { Sql } from '../../platform/sql';
-import { getDeal, saveDeal } from '../../db/deals';
+import { randomUUID } from 'node:crypto';
+import { claimDeal, getDeal, releaseDeal, saveDeal } from '../../db/deals';
 import { upsertDecision } from '../../db/decisions';
 import { describeOp } from './protocol';
 import { opIssueKeys } from './validator';
@@ -39,14 +40,19 @@ export async function preflight(deal: Pick<Deal, 'operations'>, canEdit: (key: s
   return { ok: blocked.length === 0, blocked };
 }
 
+/**
+ * `jira` MUST be the approver's asUser client: Jira then enforces their rights on every write (sprints, boards, links),
+ * and preflight is only an early, all-or-nothing check on the issues themselves.
+ */
 export async function applyDeal(dealId: string, deps: {
   sql: Sql; jira: JiraClient; teams: Team[]; canEdit: (key: string) => Promise<boolean>; approverId: string; newId: () => string;
 }): Promise<{ status: 'applied' | 'blocked' | 'invalid' | 'not_found'; blocked?: string[]; results?: { op: number; ok: boolean; error?: string }[] }> {
   const deal = await getDeal(deps.sql, dealId);
   if (!deal) return { status: 'not_found' };
   if (deal.status === 'invalid' || deal.errors.length || deal.status === 'approved' || deal.status === 'rejected') return { status: 'invalid' };
+  if (!(await claimDeal(deps.sql, deal.id, randomUUID()))) return { status: 'invalid' }; // someone else is applying or applied it
   const pre = await preflight(deal, deps.canEdit);
-  if (!pre.ok) return { status: 'blocked', blocked: pre.blocked };
+  if (!pre.ok) { await releaseDeal(deps.sql, deal); return { status: 'blocked', blocked: pre.blocked }; }
 
   const results: { op: number; ok: boolean; error?: string }[] = [];
   for (const [i, op] of deal.operations.entries()) {
