@@ -9,7 +9,7 @@ import { verifyCitations, type CitationResolver } from '../citations';
 import { simulate } from '../forecast/montecarlo';
 import { validateDeal, scoreDeal } from './validator';
 import { DealDraftSchema, PositionSchema, ResponseSchema } from '../schemas';
-import { CHAIR_SYSTEM, POSITION_FORMAT, RESPONSE_FORMAT, contextBlock, dealText, delegateSystem, repairPrompt } from './prompts';
+import { CHAIR_SYSTEM, POSITION_FORMAT, RESPONSE_FORMAT, contextBlock, dealText, delegateSystem, repairPrompt, transcriptBlock } from './prompts';
 import { appendTurn, listTurns, updateSummitStatus, type SummitStatus } from '../../db/summits';
 import { saveDeal } from '../../db/deals';
 
@@ -77,7 +77,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
       }
 
       case 'proposal': {
-        const deal = await draft(`${block()}\nTranscript so far:\n${await transcript()}\nDraft the deal.`, null);
+        const deal = await draft(`${block()}\n${transcriptBlock(await transcript())}\nDraft the deal.`, null);
         if (!deal) return await finish('failed', 'The chair could not produce a valid deal.');
         return { ...state, phase: 'counter', round: 1, draftDeal: deal, acceptedBy: [] };
       }
@@ -88,7 +88,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
         for (const id of state.teamIds) {
           const team = teamOf(id);
           const r = await completeJson(deps.llm, { tier: 'smart', system: delegateSystem(team), maxTokens: SMART,
-            messages: [{ role: 'user', content: `${block(id)}\nTranscript:\n${await transcript()}\nCurrent proposal: ${dealText(deal)}\nAccept or counter. ${RESPONSE_FORMAT}` }] },
+            messages: [{ role: 'user', content: `${block(id)}\n${transcriptBlock(await transcript(), dealText(deal))}\nAccept or counter. ${RESPONSE_FORMAT}` }] },
             ResponseSchema, deps.budget);
           if (!r) { await sys(`${team.name} delegate gave no usable answer; counted as a counter.`); continue; }
           if (r.accept) acceptedBy.push(id);
@@ -101,7 +101,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
           await sys(`No consensus after ${state.round} rounds. The chair's last proposal goes to humans as a contested deal.`);
           return { ...state, phase: 'validate', acceptedBy, draftDeal: contested };
         }
-        const revised = await draft(`${block()}\nTranscript:\n${await transcript()}\nRevise the deal to address the counters.`, deal, state.round + 1);
+        const revised = await draft(`${block()}\n${transcriptBlock(await transcript(), dealText(deal))}\nRevise the deal to address the counters.`, deal, state.round + 1);
         return { ...state, round: state.round + 1, acceptedBy, draftDeal: revised ?? deal };
       }
 
@@ -111,10 +111,11 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
         let errors = await validateDeal(deal, vctx);
         if (errors.length) {
           await sys(`Validation found ${errors.length} problem(s); the chair gets one repair attempt.`);
-          const repaired = await draft(`${block()}\n${repairPrompt(deal, errors)}`, deal);
+          const repaired = await draft(`${block()}\n${transcriptBlock(repairPrompt(deal, errors))}\nReturn the corrected deal.`, deal);
           if (repaired) { deal = repaired; errors = await validateDeal(deal, vctx); }
         }
-        const status = state.draftDeal!.status === 'contested' ? 'contested' : errors.length ? 'invalid' : 'proposed';
+        // Errors always win: a contested deal that also fails validation must not look approvable.
+        const status = errors.length ? 'invalid' : state.draftDeal!.status === 'contested' ? 'contested' : 'proposed';
         deal = { ...deal, errors, status };
         await saveDeal(deps.sql, deal);
         await sys(errors.length ? `Deal has ${errors.length} unresolved problem(s): ${errors.map((e) => e.code).join(', ')}.` : 'Deal passed validation.');
