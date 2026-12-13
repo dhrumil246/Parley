@@ -3,7 +3,7 @@ import type { EvidenceRef } from '../types';
 export interface ChangeEvent {
   source: EvidenceRef; version: string; projectOrSpace: string; title: string;
   changedFields: { field: string; from: string | null; to: string | null }[];
-  newComment?: string; bodyText?: string;
+  newComment?: string; bodyText?: string; created?: boolean;
 }
 
 const DECISION_WORDS = /\b(we decided|decision|agreed|going with|won't|will not|instead of|deprecat|remove|drop)\w*/i;

@@ -2,7 +2,7 @@ export interface Publisher { publish(channel: string, payload: unknown): Promise
 
 export const forgeRealtime: Publisher = {
   async publish(channel, payload) {
-    const { publish } = await import('@forge/realtime');
-    await publish(channel, payload as Record<string, unknown>);
+    const { publishGlobal } = await import('@forge/realtime');
+    await publishGlobal(channel, payload as Record<string, unknown>);
   },
 };
