@@ -20,6 +20,8 @@ export async function completeJson<T>(llm: Llm, req: LlmRequest, schema: z.ZodTy
     await budget.charge(res.inputTokens + res.outputTokens);
     const p = parse(res.text, schema);
     if (p.ok) return p.value;
+    // Field paths and messages only: never model output, which may quote issue content.
+    console.warn(`parley llm json attempt ${attempt + 1} rejected: ${p.error.startsWith("invalid JSON") ? "invalid JSON" : p.error.slice(0, 500)}`);
     messages = [...messages, { role: 'assistant', content: res.text },
       { role: 'user', content: `Your reply was ${p.error}. Reply with only valid JSON matching the requested shape.` }];
   }

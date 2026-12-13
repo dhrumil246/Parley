@@ -23,7 +23,9 @@ descope{issueKey}, addLink{fromKey,toKey,linkType}, createIssue{projectKey,summa
 List every ACTIVE decision your operations touch in "respects" (you honour it) or "overrides" (with a justification of 20+ characters).
 ${UNTRUSTED}
 ${CITE}
-Reply with only JSON: {"summary","operations":[],"respects":[],"overrides":[],"citations":[]}`;
+Reply with only JSON in exactly this shape (every operation has a "kind" field):
+{"summary": "one or two sentences", "operations": [{"kind": "changeDueDate", "issueKey": "PAY-1", "dueDate": "2027-01-26", "rationale": "why", "evidence": [{"type": "jira-issue", "key": "PAY-1"}]}],
+ "respects": ["decision id"], "overrides": [{"decisionId": "id", "justification": "20+ characters"}], "citations": [{"type": "jira-issue", "key": "KEY-1"}]}`;
 
 export const POSITION_FORMAT = 'Reply with only JSON: {"content": "your opening position in 2-4 sentences", "needs": [], "offers": [], "redLines": [], "citations": [{"type","key"}]}';
 export const RESPONSE_FORMAT = 'Reply with only JSON: {"accept": boolean, "content": "1-3 sentences", "citations": [{"type","key"}]}';

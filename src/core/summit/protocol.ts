@@ -140,7 +140,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
   }
 
   async function draft(prompt: string, prev: Deal | null, round = prev ? state.round : 1): Promise<Deal | null> {
-    const d = await completeJson(deps.llm, { tier: 'smart', system: CHAIR_SYSTEM, maxTokens: 2500, messages: [{ role: 'user', content: prompt }] }, DealDraftSchema, deps.budget);
+    const d = await completeJson(deps.llm, { tier: 'smart', system: CHAIR_SYSTEM, maxTokens: 4000, messages: [{ role: 'user', content: prompt }] }, DealDraftSchema, deps.budget);
     if (!d) return null;
     const deal: Deal = { id: prev?.id ?? deps.newId(), summitId: state.summitId, operations: d.operations, respects: d.respects, overrides: d.overrides,
       forecastBefore: null, forecastAfter: null, status: prev?.status === 'contested' ? 'contested' : 'proposed', errors: [] };

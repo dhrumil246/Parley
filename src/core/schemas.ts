@@ -30,7 +30,18 @@ export const PositionSchema = z.object({
 });
 
 const opBase = { rationale: z.string().default(''), evidence: DraftEvidence.default([]) };
-export const OperationSchema = z.discriminatedUnion('kind', [
+const OP_KINDS = ['reassign', 'changeDueDate', 'moveSprint', 'descope', 'addLink', 'createIssue'];
+/** Models often write `type` instead of `kind`, or nest the op under its name; normalize before the strict check. */
+const normalizeOp = (o: unknown) => {
+  if (!o || typeof o !== 'object' || 'kind' in o) return o;
+  const r = o as Record<string, unknown>;
+  if (typeof r.type === 'string') { const { type, ...rest } = r; return { kind: type, ...rest }; }
+  const keys = Object.keys(r);
+  if (keys.length === 1 && OP_KINDS.includes(keys[0]) && r[keys[0]] && typeof r[keys[0]] === 'object') return { kind: keys[0], ...(r[keys[0]] as object) };
+  return o;
+};
+
+const StrictOperation = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('reassign'), issueKey: z.string(), toTeamId: z.string(), ...opBase }),
   z.object({ kind: z.literal('changeDueDate'), issueKey: z.string(), dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), ...opBase }),
   z.object({ kind: z.literal('moveSprint'), issueKey: z.string(), sprintId: z.number().int(), ...opBase }),
@@ -38,6 +49,7 @@ export const OperationSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('addLink'), fromKey: z.string(), toKey: z.string(), linkType: z.string(), ...opBase }),
   z.object({ kind: z.literal('createIssue'), projectKey: z.string(), summary: z.string(), description: z.string().default(''), ...opBase }),
 ]);
+export const OperationSchema = z.preprocess(normalizeOp, StrictOperation);
 
 export const DealDraftSchema = z.object({
   summary: z.string().min(1),
