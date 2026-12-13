@@ -38,9 +38,12 @@ Reply with only JSON: {"reverses": boolean, "decisionId": string|null, "explanat
 const NONE: ReversalVerdict = { reverses: false, decisionId: null, explanation: '', evidence: [] };
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Readers know decisions by title; internal ids like D-fcc73d20 mean nothing to them. */
-const byTitle = (text: string, ds: Decision[]) =>
-  ds.reduce((t, d) => t.replace(new RegExp(`\\[?\\b${esc(d.id)}\\b\\]?`, 'g'), `"${d.title}"`), text);
+/**
+ * Readers know decisions by title, not ids like D-fcc73d20. Only the matched decision is named: viewers are checked
+ * against that one alone, so any other candidate the model mentions becomes "another decision".
+ */
+const byTitle = (text: string, matched: Decision, ds: Decision[]) =>
+  ds.reduce((t, d) => t.replace(new RegExp(`\\[?\\b${esc(d.id)}\\b\\]?`, 'g'), () => (d.id === matched.id ? `"${d.title}"` : 'another decision')), text);
 
 export async function judgeReversal(itemText: string, candidates: Decision[], deps: { llm: Llm; budget: Budget; resolver: CitationResolver }): Promise<ReversalVerdict> {
   if (!candidates.length) return NONE;
@@ -49,7 +52,7 @@ export async function judgeReversal(itemText: string, candidates: Decision[], de
     messages: [{ role: 'user', content: `New work item:\n<item>\n${neutralize(itemText)}\n</item>\n\nPast decisions:\n${neutralize(list)}` }] }, VerdictSchema, deps.budget);
   const d = v?.reverses ? candidates.find((c) => c.id === v.decisionId) : undefined;
   if (!v || !d) return NONE; // the judge may not invent decisions
-  return { reverses: true, decisionId: d.id, explanation: byTitle(v.explanation, candidates), evidence: [{ type: 'decision', key: d.id }, ...d.evidence] };
+  return { reverses: true, decisionId: d.id, explanation: byTitle(v.explanation, d, candidates), evidence: [{ type: 'decision', key: d.id }, ...d.evidence] };
 }
 
 /** The comment is readable by everyone who can see the issue, who may not see the decision's sources: details stay in Parley, behind a per-user check. */
