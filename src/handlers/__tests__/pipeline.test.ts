@@ -39,7 +39,8 @@ describe('processChange', () => {
     const { deps, comments } = await setup(['{"reverses":true,"decisionId":"D-1","explanation":"Re-adds Redis."}'], ['PAY']);
     await processChange(created, deps);
     expect(comments[0]).toContain('/rest/api/3/issue/PAY-40/comment');
-    expect(comments[0]).toContain('Override with reason or reconsider in Parley');
+    expect(comments[0]).toContain('Override with reason or reconsider in ');
+    expect(comments[0]).toContain('"href":"https://site/jira/apps/parley"');
   });
   it('does not record the same open reversal twice', async () => {
     const { sql, deps } = await setup(['{"reverses":true,"decisionId":"D-1","explanation":"x"}', '{"reverses":true,"decisionId":"D-1","explanation":"x"}']);

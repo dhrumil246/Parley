@@ -59,9 +59,13 @@ describe('judgeReversal', () => {
 describe('reversalComment', () => {
   it('points to Parley without echoing decision content (issue viewers may not see its sources)', () => {
     const c = reversalComment('https://app');
-    expect(c).toContain('Override with reason or reconsider in Parley: https://app');
-    expect(c).not.toContain('Remove Redis');
-    expect(c).not.toContain('PLAT-9');
+    expect(c.type).toBe('doc');
+    expect(c.content).toHaveLength(2); // no empty spacer paragraphs
+    const json = JSON.stringify(c);
+    expect(json).toContain('this issue may reverse a recorded team decision');
+    expect(json).toContain('"href":"https://app"');
+    expect(json).not.toContain('Remove Redis');
+    expect(json).not.toContain('PLAT-9');
   });
 });
 

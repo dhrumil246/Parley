@@ -39,8 +39,7 @@ export async function processChange(c: ChangeEvent & { created?: boolean }, deps
   out.reversal = true;
 
   if (deps.settings.commentProjects.includes(c.projectOrSpace)) {
-    const body = { type: 'doc', version: 1, content: reversalComment(deps.appUrl).split('\n').map((line) =>
-      line ? { type: 'paragraph', content: [{ type: 'text', text: line }] } : { type: 'paragraph', content: [] }) };
+    const body = reversalComment(deps.appUrl);
     await deps.jira.post(`/rest/api/3/issue/${encodeURIComponent(c.source.key)}/comment`, { body });
   }
   return out;
