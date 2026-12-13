@@ -12,6 +12,7 @@ if (!email || !token || !rawSite) {
   process.exit(1);
 }
 const site = rawSite.replace(/\/$/, '');
+if (/your-site|example\.com/.test(site + email)) { console.error('.env still has the placeholder from .env.example: set SITE_URL and ATLASSIAN_EMAIL to your own.'); process.exit(1); }
 if (!/^https:\/\/[a-z0-9-]+\.atlassian\.net$/.test(site)) { console.error(`SITE_URL must look like https://your-site.atlassian.net, got ${site}`); process.exit(1); }
 
 const auth = `Basic ${Buffer.from(`${email}:${token}`).toString('base64')}`;
@@ -19,7 +20,12 @@ class HttpError extends Error { constructor(public status: number, m: string) { 
 async function req<T = any>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(site + path, { method, headers: { Authorization: auth, Accept: 'application/json', 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body) });
-  if (!res.ok) throw new HttpError(res.status, `${method} ${path} → ${res.status}: ${(await res.text()).slice(0, 400)}`);
+  if (!res.ok) {
+    // On 401 Atlassian names the reason in headers (e.g. a managed account whose org blocks API tokens).
+    const why = res.status === 401 ? ['x-failure-category', 'x-seraph-loginreason', 'www-authenticate', 'x-aaccountid']
+      .map((h) => res.headers.get(h) && `${h}: ${res.headers.get(h)}`).filter(Boolean).join('; ') : '';
+    throw new HttpError(res.status, `${method} ${path} → ${res.status}: ${(await res.text()).slice(0, 400)}${why ? `\n  ${why}` : ''}`);
+  }
   return (res.status === 204 ? undefined : res.json().catch(() => undefined)) as T;
 }
 const exists = (p: Promise<unknown>) => p.then(() => true, (e) => { if (e instanceof HttpError && e.status === 404) return false; throw e; });
@@ -32,6 +38,10 @@ const blockedBy = async (blocked: string) =>
 const api: SeedApi = {
   async myself() { return (await req('GET', '/rest/api/3/myself')).accountId; },
   projectExists: (key) => exists(req('GET', `/rest/api/3/project/${enc(key)}`)),
+  async hasForeignIssues(key) {
+    const r = await req('POST', '/rest/api/3/search/jql', { jql: `project = "${key}" AND (labels IS EMPTY OR labels != parley-seed)`, fields: ['summary'], maxResults: 1 });
+    return (r.issues ?? []).length > 0;
+  },
   async createProject(p) {
     await req('POST', '/rest/api/3/project', { key: p.key, name: p.name, leadAccountId: p.leadAccountId, assigneeType: 'UNASSIGNED',
       projectTypeKey: 'software', projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-scrum-classic' });

@@ -5,9 +5,9 @@ import { ErrorNote } from './ui';
 type Team = { id: string; name: string; projectKey: string; capacityPerWeek: number };
 type S = { enabledProjects: string[]; enabledSpaces: string[]; commentProjects: string[]; nightlySummit: boolean; killSwitch: boolean; dailyTokenCap: number; teams: Team[] };
 // Matches scripts/seedPlan.ts settings; only fills the form, an admin still saves.
-const DEMO: Partial<S> = { enabledProjects: ['PAY', 'PLAT', 'MOB'], enabledSpaces: ['ENG'], commentProjects: ['PAY'], teams: [
-  { id: 'pay', name: 'Payments', projectKey: 'PAY', capacityPerWeek: 3 }, { id: 'plat', name: 'Platform', projectKey: 'PLAT', capacityPerWeek: 2 },
-  { id: 'mob', name: 'Mobile', projectKey: 'MOB', capacityPerWeek: 3 }] };
+const DEMO: Partial<S> = { enabledProjects: ['PAY', 'CORE', 'APP'], enabledSpaces: ['ENG'], commentProjects: ['PAY'], teams: [
+  { id: 'pay', name: 'Payments', projectKey: 'PAY', capacityPerWeek: 3 }, { id: 'plat', name: 'Platform', projectKey: 'CORE', capacityPerWeek: 2 },
+  { id: 'mob', name: 'Mobile', projectKey: 'APP', capacityPerWeek: 3 }] };
 const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 
 export function Settings() {
@@ -43,7 +43,7 @@ export function Settings() {
         {!s.teams.length && <button type="button" onClick={() => set(DEMO)}>Use the demo teams</button>}
 
         <h3>What Parley reads</h3>
-        <label>Jira projects to watch for decisions<input value={s.enabledProjects.join(', ')} onChange={(e) => set({ enabledProjects: list(e.target.value) })} placeholder="PAY, PLAT" /></label>
+        <label>Jira projects to watch for decisions<input value={s.enabledProjects.join(', ')} onChange={(e) => set({ enabledProjects: list(e.target.value) })} placeholder="PAY, CORE" /></label>
         <label>Confluence spaces to watch<input value={s.enabledSpaces.join(', ')} onChange={(e) => set({ enabledSpaces: list(e.target.value) })} placeholder="ENG" /></label>
         <label>Projects where Parley may comment on issues that reverse a decision<input value={s.commentProjects.join(', ')} onChange={(e) => set({ commentProjects: list(e.target.value) })} /></label>
 

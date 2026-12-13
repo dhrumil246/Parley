@@ -5,23 +5,23 @@ const plan = seedPlan('2026-12-14');
 const byRef = (r: string) => plan.issues.find((i) => i.ref === r)!;
 
 describe('seedPlan', () => {
-  it('has PLAT "Payments API v3" blocking PAY "Checkout v2"', () => {
+  it('has Platform (CORE) "Payments API v3" blocking PAY "Checkout v2"', () => {
     const l = plan.links.find((x) => byRef(x.blocked).summary === 'Checkout v2')!;
-    expect(byRef(l.blocker)).toMatchObject({ project: 'PLAT', type: 'Epic', summary: 'Payments API v3' });
+    expect(byRef(l.blocker)).toMatchObject({ project: 'CORE', type: 'Epic', summary: 'Payments API v3' });
     expect(byRef(l.blocked)).toMatchObject({ project: 'PAY', type: 'Epic' });
   });
   it('overloads the Platform epic so it forecasts late', () => {
     const epic = plan.issues.find((i) => i.summary === 'Payments API v3')!;
     const kids = plan.issues.filter((i) => i.parent === epic.ref).length;
-    const cap = plan.settings.teams.find((t) => t.projectKey === 'PLAT')!.capacityPerWeek;
+    const cap = plan.settings.teams.find((t) => t.projectKey === 'CORE')!.capacityPerWeek;
     expect(kids / cap).toBeGreaterThan(epic.dueWeeks!);
   });
-  it('cites the incident from ADR-007 through a placeholder and records the decision on a done PLAT issue', () => {
+  it('cites the incident from ADR-007 through a placeholder and records the decision on a done Platform issue', () => {
     const inc = plan.issues.find((i) => i.labels.includes('incident'))!;
     expect(inc.summary).toBe('INCIDENT: checkout latency spike caused by Redis eviction storm');
     const adr = plan.pages.find((p) => p.title === 'ADR-007: Remove Redis from checkout path')!;
     expect(adr.body).toContain(`{{${inc.ref}}}`);
-    expect(plan.issues.find((i) => i.done && i.comment === 'We decided to remove Redis from checkout; see ADR-007')?.project).toBe('PLAT');
+    expect(plan.issues.find((i) => i.done && i.comment === 'We decided to remove Redis from checkout; see ADR-007')?.project).toBe('CORE');
   });
   it('never seeds the reversal issue, which is created live in the demo', () => {
     expect(plan.issues.some((i) => /add redis/i.test(i.summary))).toBe(false);
@@ -34,18 +34,19 @@ describe('seedPlan', () => {
       const n = plan.issues.filter((i) => i.parent === e.ref).length;
       expect(n).toBeGreaterThanOrEqual(4); expect(n).toBeLessThanOrEqual(8);
     }
-    expect(plan.projects.map((p) => p.key)).toEqual(['PAY', 'PLAT', 'MOB']);
-    expect(plan.settings).toMatchObject({ enabledProjects: ['PAY', 'PLAT', 'MOB'], enabledSpaces: ['ENG'] });
+    expect(plan.projects.map((p) => p.key)).toEqual(['PAY', 'CORE', 'APP']);
+    expect(plan.settings).toMatchObject({ enabledProjects: ['PAY', 'CORE', 'APP'], enabledSpaces: ['ENG'] });
   });
 });
 
 function fakeApi() {
   const s = { projects: new Set<string>(), issues: new Map<string, { key: string; project: string }>(), links: [] as string[],
-    done: [] as string[], comments: [] as string[], spaces: new Set<string>(), pages: new Map<string, string>() };
+    done: [] as string[], comments: [] as string[], spaces: new Set<string>(), pages: new Map<string, string>(), foreign: new Set<string>() };
   let n = 0;
   const api: SeedApi = {
     async myself() { return 'acc-1'; },
     async projectExists(k) { return s.projects.has(k); },
+    async hasForeignIssues(k) { return s.foreign.has(k); },
     async createProject(p) { s.projects.add(p.key); },
     async seedIssues(project) { return new Map([...s.issues].filter(([, v]) => v.project === project).map(([sum, v]) => [sum, v.key])); },
     async createIssue(i) { const key = `${i.project}-${++n}`; s.issues.set(i.summary, { key, project: i.project }); return key; },
@@ -74,5 +75,11 @@ describe('runSeed', () => {
     expect(s.pages.get('ADR-007: Remove Redis from checkout path')).not.toContain('{{');
     await runSeed(plan, api, () => {});
     expect(counts()).toEqual(first);
+  });
+  it('refuses, before creating anything, to seed into an existing project that holds other data', async () => {
+    const { s, api } = fakeApi();
+    s.projects.add('CORE'); s.foreign.add('CORE');
+    await expect(runSeed(plan, api, () => {})).rejects.toThrow(/CORE already exists with issues Parley did not create/);
+    expect([s.projects.size, s.issues.size]).toEqual([1, 0]);
   });
 });

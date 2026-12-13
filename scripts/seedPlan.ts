@@ -43,9 +43,9 @@ export function seedPlan(today: string): SeedPlan {
     ]),
 
     // Platform: overloaded, and owner of the API everyone waits on.
-    { ref: 'plat-api', project: 'PLAT', type: 'Epic', summary: 'Payments API v3', dueWeeks: 3, labels: [SEED],
+    { ref: 'plat-api', project: 'CORE', type: 'Epic', summary: 'Payments API v3', dueWeeks: 3, labels: [SEED],
       description: 'Versioned payments API with price quotes. Checkout v2 and Offline cart both depend on it.' },
-    ...kids('PLAT', 'plat-api', [
+    ...kids('CORE', 'plat-api', [
       ['Quote endpoint p99 under 50 ms', 'Required by ADR-007: checkout calls quotes directly with no shared cache.'],
       ['API v3 auth scopes', 'Per-client scopes for quote and charge.'],
       ['Rate limiting for API v3', 'Token bucket per client.'],
@@ -55,32 +55,32 @@ export function seedPlan(today: string): SeedPlan {
       ['API v3 contract tests', 'Consumer contract tests for Checkout and Mobile.'],
       ['API v3 canary deploy', 'Canary with automatic rollback.'],
     ]),
-    { ref: 'plat-obs', project: 'PLAT', type: 'Epic', summary: 'Observability baseline', dueWeeks: 6, labels: [SEED],
+    { ref: 'plat-obs', project: 'CORE', type: 'Epic', summary: 'Observability baseline', dueWeeks: 6, labels: [SEED],
       description: 'SLOs and alerting for every tier-1 service.' },
-    ...kids('PLAT', 'plat-obs', [
+    ...kids('CORE', 'plat-obs', [
       ['Checkout SLO dashboard', 'p99 latency and error budget.'],
       ['Alert routing to on-call', 'Route by service owner.'],
       ['Trace sampling for payments', 'Tail-based sampling.'],
       ['Runbook links on alerts', 'Every alert links its runbook.'],
     ]),
-    { ref: 'inc', project: 'PLAT', type: 'Task', summary: 'INCIDENT: checkout latency spike caused by Redis eviction storm', labels: [SEED, 'incident'], done: true,
+    { ref: 'inc', project: 'CORE', type: 'Task', summary: 'INCIDENT: checkout latency spike caused by Redis eviction storm', labels: [SEED, 'incident'], done: true,
       description: 'On 3 March 2026 a Redis eviction storm pushed checkout p99 latency to 9 s for 40 minutes. Root cause: the price cache shared a Redis cluster with sessions; memory pressure evicted hot keys and every request fell through to the pricing service at once.' },
-    { ref: 'plat-redis', project: 'PLAT', type: 'Task', summary: 'Remove Redis from checkout cart service', labels: [SEED], done: true,
+    { ref: 'plat-redis', project: 'CORE', type: 'Task', summary: 'Remove Redis from checkout cart service', labels: [SEED], done: true,
       description: 'Follow-up to the eviction storm incident.', comment: 'We decided to remove Redis from checkout; see ADR-007' },
 
     // Mobile: calmer, but also waiting on API v3.
-    { ref: 'mob-offline', project: 'MOB', type: 'Epic', summary: 'Offline cart', dueWeeks: 5, labels: [SEED],
+    { ref: 'mob-offline', project: 'APP', type: 'Epic', summary: 'Offline cart', dueWeeks: 5, labels: [SEED],
       description: 'Keep the cart usable without a connection and sync quotes when back online.' },
-    ...kids('MOB', 'mob-offline', [
+    ...kids('APP', 'mob-offline', [
       ['Local cart store', 'Persist the cart on device.'],
       ['Quote refresh on reconnect', 'Call API v3 quotes after reconnecting.'],
       ['Offline banner', 'Tell shoppers prices may change.'],
       ['Conflict resolution for synced carts', 'Last write wins, with a notice.'],
       ['Offline cart analytics', 'Track offline sessions.'],
     ]),
-    { ref: 'mob-release', project: 'MOB', type: 'Epic', summary: 'App store release 4.2', dueWeeks: 3, labels: [SEED],
+    { ref: 'mob-release', project: 'APP', type: 'Epic', summary: 'App store release 4.2', dueWeeks: 3, labels: [SEED],
       description: 'Quarterly release.' },
-    ...kids('MOB', 'mob-release', [
+    ...kids('APP', 'mob-release', [
       ['Release notes 4.2', 'Store copy.'],
       ['Crash fixes from 4.1', 'Top five crashes.'],
       ['Accessibility pass', 'Dynamic type and VoiceOver labels.'],
@@ -102,18 +102,18 @@ export function seedPlan(today: string): SeedPlan {
 
   return {
     today,
-    projects: [{ key: 'PAY', name: 'Payments' }, { key: 'PLAT', name: 'Platform' }, { key: 'MOB', name: 'Mobile' }],
+    projects: [{ key: 'PAY', name: 'Payments' }, { key: 'CORE', name: 'Platform' }, { key: 'APP', name: 'Mobile' }],
     space: { key: 'ENG', name: 'Engineering' },
     issues,
     links: [{ blocker: 'plat-api', blocked: 'pay-checkout' }, { blocker: 'plat-api', blocked: 'mob-offline' }],
     pages: [{ title: 'ADR-007: Remove Redis from checkout path', body: adr }],
     settings: {
-      enabledProjects: ['PAY', 'PLAT', 'MOB'], enabledSpaces: ['ENG'], commentProjects: ['PAY'],
+      enabledProjects: ['PAY', 'CORE', 'APP'], enabledSpaces: ['ENG'], commentProjects: ['PAY'],
       nightlySummit: false, killSwitch: false, dailyTokenCap: 400_000,
       teams: [
         { id: 'pay', name: 'Payments', projectKey: 'PAY', capacityPerWeek: 3 },
-        { id: 'plat', name: 'Platform', projectKey: 'PLAT', capacityPerWeek: 2 },
-        { id: 'mob', name: 'Mobile', projectKey: 'MOB', capacityPerWeek: 3 },
+        { id: 'plat', name: 'Platform', projectKey: 'CORE', capacityPerWeek: 2 },
+        { id: 'mob', name: 'Mobile', projectKey: 'APP', capacityPerWeek: 3 },
       ],
     },
   };
@@ -123,6 +123,8 @@ export function seedPlan(today: string): SeedPlan {
 export interface SeedApi {
   myself(): Promise<string>;
   projectExists(key: string): Promise<boolean>;
+  /** True when the project holds any issue without the parley-seed label. */
+  hasForeignIssues(key: string): Promise<boolean>;
   createProject(p: { key: string; name: string; leadAccountId: string }): Promise<void>;
   seedIssues(project: string): Promise<Map<string, string>>;
   createIssue(i: { project: string; type: string; summary: string; description: string; parentKey?: string; dueDate?: string; labels: string[] }): Promise<string>;
@@ -141,6 +143,11 @@ const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days *
 
 export async function runSeed(plan: SeedPlan, api: SeedApi, log: (m: string) => void = console.log): Promise<Map<string, string>> {
   const lead = await api.myself();
+  // Never mix the demo into real work: check every project before writing anything.
+  for (const p of plan.projects) {
+    if ((await api.projectExists(p.key)) && (await api.hasForeignIssues(p.key)))
+      throw new Error(`Project ${p.key} already exists with issues Parley did not create. Rename or remove it, or change the key in scripts/seedPlan.ts.`);
+  }
   for (const p of plan.projects) {
     if (await api.projectExists(p.key)) log(`project ${p.key} exists`);
     else { await api.createProject({ ...p, leadAccountId: lead }); log(`created project ${p.key}`); }
