@@ -8,7 +8,15 @@ export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); this.name = 'HttpError'; }
 }
 
+/** Every product request goes through here: only product REST prefixes, no traversal, no fragments, no encoded dots. */
+export function assertSafePath(path: string): void {
+  const pathOnly = path.split('?')[0];
+  if (!/^\/(rest|wiki\/(api|rest))\//.test(path) || /\.\.|%2e|#|\\/i.test(pathOnly) || /#/.test(path))
+    throw new Error(`Unsafe product API path rejected: ${path.slice(0, 80)}`);
+}
+
 async function forgeRequest(product: 'jira' | 'confluence', as: 'app' | 'user', method: string, path: string, body?: unknown) {
+  assertSafePath(path);
   const api = await import('@forge/api');
   const client = as === 'app' ? api.asApp() : api.asUser();
   const fn = product === 'jira' ? client.requestJira : client.requestConfluence;
