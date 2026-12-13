@@ -128,7 +128,9 @@ export const handler = resolver.getDefinitions();
 // ---- product triggers (filtered with ignoreSelf in the manifest) ----
 export async function onJiraEvent(event: any) {
   const c = jiraEventToChange(event);
-  if (c && shouldEnqueue(c, await getSettings(forgeKv))) await forgeQueues.push('decision-extract', c);
+  const go = !!c && shouldEnqueue(c, await getSettings(forgeKv));
+  console.info(`parley trigger ${event?.eventType} ${c?.source.key ?? '?'}: ${go ? 'queued' : 'skipped'}`);
+  if (go) await forgeQueues.push('decision-extract', c);
 }
 export async function onPageEvent(event: any) {
   const c = pageEventToChange(event);
@@ -138,7 +140,11 @@ export async function onPageEvent(event: any) {
 
 // ---- queue consumers ----
 const body = (e: any) => e?.body ?? e?.payload ?? e;
-export async function decisionExtract(event: any) { await processChange(body(event), await appDeps()); }
+export async function decisionExtract(event: any) {
+  const c = body(event);
+  const r = await processChange(c, await appDeps());
+  console.info(`parley extract ${c?.source?.key}: decision=${r.decision ?? 'none'} reversal=${r.reversal}`);
+}
 export async function historyScan(event: any) {
   await scanStep(body(event) as ScanState, { ...(await appDeps()), kv: forgeKv, queue: forgeQueues });
 }
