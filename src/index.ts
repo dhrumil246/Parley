@@ -18,7 +18,9 @@ import { prefilter } from './core/decisions/prefilter';
 import { processChange } from './handlers/pipeline';
 import { startSummit, approveDeal, rejectDeal, editCheck, whyForItem, forecastWork, scanStep, type ScanState } from './handlers/service';
 import { getDecision } from './db/decisions';
-import { db, appDeps, rememberSite, userView, newId, today } from './handlers/deps';
+import { db, appDeps, rememberSite, userView, newId, today, site } from './handlers/deps';
+import { rovoStartSummit, rovoExplainDeal, rovoWhyIsThis, rovoListDecisions, rovoCheckReversal, type RovoDeps } from './handlers/rovo';
+import { adfToText } from './core/decisions/reconstruct';
 
 const resolver = new Resolver();
 type Req = { payload: any; context: any };
@@ -161,3 +163,29 @@ export async function summitRound(event: any) {
   });
   console.info(`parley summit ${state.summitId} ${state.phase}#${state.round} -> ${next.phase}#${next.round} in ${Date.now() - t0}ms`);
 }
+
+// ---- Rovo actions (Summit Chair agent). Inputs may be model-made: identity and access come only from asUser calls. ----
+
+async function rovoDeps(): Promise<RovoDeps> {
+  const sql = await db();
+  const s = await site();
+  const v = await userView(sql, s.siteUrl);
+  const settings = await getSettings(forgeKv);
+  return {
+    sql, appUrl: s.appUrl, canSee: v.canSee, withUrls: v.withUrls, resolver: v.resolver, llm: forgeLlm, budget: new Budget(forgeKv, settings),
+    start: async () => { await assertBrowses(await teamProjects()); return startSummit({ sql, queue: forgeQueues, work: userWork, today: today(), trigger: 'manual' }); },
+    issueText: async (key) => {
+      const i = await jiraAsUser().get<any>(`/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description`);
+      return `${i.fields.summary ?? ''}\n${adfToText(i.fields.description)}`;
+    },
+  };
+}
+const rovo = (fn: (p: any, d: RovoDeps) => Promise<string>) => async (payload: any) => {
+  try { return await fn({ ...payload, issueKey: payload?.issueKey || payload?.context?.jira?.issueKey }, await rovoDeps()); }
+  catch (e) { console.error('parley rovo action failed', e); return `Parley could not do that: ${(e as Error).message}`; }
+};
+export const rovoStart = rovo(rovoStartSummit);
+export const rovoDeal = rovo(async (p, d) => { await assertBrowses(await teamProjects()); return rovoExplainDeal(p, d); });
+export const rovoWhy = rovo(rovoWhyIsThis);
+export const rovoDecisions = rovo(rovoListDecisions);
+export const rovoReversal = rovo(rovoCheckReversal);

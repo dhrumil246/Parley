@@ -13,6 +13,83 @@ modules:
         function: resolver
       title: Why is this like this?
       icon: resource:main;icon.svg
+  rovo:agent:
+    - key: parley-summit-chair
+      name: Summit Chair
+      description: Explains why work is the way it is, checks changes against recorded team decisions, and convenes Parley summits on cross-team conflicts.
+      prompt: |
+        You are the Summit Chair for Parley, which records team decisions and negotiates cross-team plan conflicts.
+        Use your actions for every answer about decisions, deals, summits and reversals. Never invent a decision, date, owner or issue.
+        Cite: name decisions by their title and keep the evidence links the actions return.
+        You never change Jira. Deals are approved or rejected only by a person in Parley: when a deal comes up, give the Parley link the action returns.
+        If an action says the user lacks access or nothing is recorded, say so plainly.
+        Keep answers short: what was decided, why, and the evidence.
+      conversationStarters:
+        - Why is this issue like this?
+        - Would adding a Redis cache to checkout reverse a decision?
+        - What has the team decided about checkout?
+        - Run a summit on our cross-team conflicts
+      actions:
+        - parley-why-is-this
+        - parley-check-reversal
+        - parley-list-decisions
+        - parley-explain-deal
+        - parley-start-summit
+  action:
+    - key: parley-why-is-this
+      name: Why is this issue like this
+      function: rovo-why
+      actionVerb: GET
+      description: Lists the recorded team decisions that shape a Jira issue, with evidence links, and any open flag that the issue reverses a decision.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as PAY-12. Leave empty when the user is viewing the issue.
+    - key: parley-check-reversal
+      name: Check for a reversal
+      function: rovo-reversal
+      actionVerb: GET
+      description: Checks whether a proposed change or an existing issue would reverse a recorded team decision. Records nothing.
+      inputs:
+        text:
+          title: Change
+          type: string
+          required: false
+          description: The proposed change in plain words.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: A Jira issue key to check instead of text.
+    - key: parley-list-decisions
+      name: List team decisions
+      function: rovo-decisions
+      actionVerb: GET
+      description: Lists active recorded team decisions, optionally filtered by a word or phrase, with evidence links.
+      inputs:
+        query:
+          title: Search
+          type: string
+          required: false
+          description: Word or phrase to filter decisions, such as checkout or Redis.
+    - key: parley-explain-deal
+      name: Explain a deal
+      function: rovo-deal
+      actionVerb: GET
+      description: Explains the latest pending Parley deal, or a given one, its Jira changes, forecast and the decisions it respects. Does not approve it.
+      inputs:
+        dealId:
+          title: Deal id
+          type: string
+          required: false
+          description: Parley deal id. Leave empty for the latest pending deal.
+    - key: parley-start-summit
+      name: Start a summit
+      function: rovo-start
+      actionVerb: TRIGGER
+      description: Convenes a Parley summit where team delegates negotiate the current cross-team conflicts. Proposes a deal; changes nothing in Jira.
   trigger:
     - key: jira-events
       function: on-jira-event
@@ -53,6 +130,16 @@ modules:
     - key: history-scan
       handler: index.historyScan
       timeoutSeconds: 900
+    - key: rovo-why
+      handler: index.rovoWhy
+    - key: rovo-reversal
+      handler: index.rovoReversal
+    - key: rovo-decisions
+      handler: index.rovoDecisions
+    - key: rovo-deal
+      handler: index.rovoDeal
+    - key: rovo-start
+      handler: index.rovoStart
   sql:
     - key: main
       engine: mysql
