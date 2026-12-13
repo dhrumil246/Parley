@@ -76,7 +76,7 @@ function Transcript({ d, onChange }: { d: Detail; onChange: () => void }) {
           const slot = delegates.indexOf(t.speaker);
           const side = t.kind === 'system' ? 'note' : slot < 0 ? 'chair' : slot % 2 ? 'right' : 'left';
           return (
-            <li key={i} className={`turn ${side} k-${t.kind}`} style={slot >= 0 ? { ['--team' as string]: `var(--ds-chart-categorical-${(slot % 8) + 1}, #1868db)` } : undefined}>
+            <li key={i} className={`turn ${side} k-${t.kind}`} style={slot >= 0 ? { ['--team' as string]: `var(--ds-chart-categorical-${(slot % 8) + 1}, ${FALLBACK[slot % FALLBACK.length]})` } : undefined}>
               {t.kind !== 'system' && <div className="who">{t.speaker}<span>{VERB[t.kind] ?? t.kind}</span></div>}
               <p>{t.content}</p>
               <Cites refs={t.citations} />
@@ -89,4 +89,5 @@ function Transcript({ d, onChange }: { d: Detail; onChange: () => void }) {
     </>
   );
 }
+const FALLBACK = ['#2898bd', '#5e4db2', '#e56910', '#943d73', '#09326c', '#8f7ee7', '#50253f', '#a54800'];
 const VERB: Record<string, string> = { position: 'states a position', proposal: 'proposes a deal', counter: 'counters', accept: 'accepts' };

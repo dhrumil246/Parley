@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "ui-mock", "runtimeExecutable": "npx", "runtimeArgs": ["--prefix", "static/app", "vite", "static/app", "--mode", "mock", "--port", "5179"], "port": 5179 } ] }
