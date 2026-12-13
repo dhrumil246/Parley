@@ -70,7 +70,7 @@ export async function rovoWhyIsThis(p: { issueKey?: string }, d: RovoDeps): Prom
   if (!decisions.length && !reversals.length) return `No recorded team decision shapes ${key}.`;
   return [
     ...(decisions.length ? [`Decisions behind ${key}:`, ...decisions.map((x) => `- ${cite(d, x)}`)] : []),
-    ...reversals.map((r) => `Warning: ${key} may reverse "${r.decision.title}". ${r.explanation}`),
+    ...reversals.flatMap((r) => [`Warning: ${key} may reverse "${r.decision.title}". ${r.explanation}`, `- ${cite(d, r.decision)}`]),
     `Details: ${link(d)}`,
   ].join('\n');
 }

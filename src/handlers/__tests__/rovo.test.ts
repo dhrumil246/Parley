@@ -70,6 +70,13 @@ describe('Rovo actions', () => {
     expect(out).not.toContain('Secret plan');
     expect(await rovoWhyIsThis({}, d)).toMatch(/Which issue/);
   });
+  it('whyIsThis cites the reversed decision and its evidence for a flagged issue the decision does not cover', async () => {
+    const d = await deps();
+    await createReversal(d.sql, { itemKey: 'PAY-13', decisionId: 'D-1', explanation: 'Re-adds Redis.', evidence: [] });
+    const out = await rovoWhyIsThis({ issueKey: 'PAY-13' }, d);
+    expect(out).toContain('[CORE-15](https://site/browse/CORE-15)');
+    expect(out).toContain('Checkout must not depend on Redis.');
+  });
   it('listDecisions filters by query and visibility', async () => {
     const out = await rovoListDecisions({ query: 'redis' }, await deps());
     expect(out).toContain('Remove Redis from checkout');
