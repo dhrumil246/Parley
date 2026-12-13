@@ -7,6 +7,13 @@ export type Decision = {
   sourceRef: Ref; confidence: number; alternativesRejected: string[]; affectedKeys: string[]; evidence: Ref[];
 };
 
+const decidedLine = (d: Decision) => {
+  const when = /^\d{4}-\d{2}-\d{2}/.test(d.decidedAt ?? '') ? ` ${d.decidedAt.slice(0, 10)}` : '';
+  const who = d.decidedBy ? ` by ${d.decidedBy}` : '';
+  const status = d.status !== 'active' ? ` Now ${d.status}.` : '';
+  return when || who ? `Decided${when}${who}.${status}` : `Date and owner not recorded.${status}`;
+};
+
 export function DecisionEntry({ d }: { d: Decision }) {
   return (
     <article className={`decision d-${d.status}`}>
@@ -14,7 +21,7 @@ export function DecisionEntry({ d }: { d: Decision }) {
       <p className="statement">{d.statement}</p>
       <p><b>Why:</b> {d.rationale}</p>
       {d.alternativesRejected.length > 0 && <p><b>Ruled out:</b> {d.alternativesRejected.join('; ')}</p>}
-      <p className="meta">Decided {d.decidedAt}{d.decidedBy ? ` by ${d.decidedBy}` : ''}{d.status !== 'active' ? `, now ${d.status}` : ''}</p>
+      <p className="meta">{decidedLine(d)}</p>
       <Cites refs={d.evidence} />
     </article>
   );

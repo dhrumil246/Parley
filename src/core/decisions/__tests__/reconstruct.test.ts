@@ -11,8 +11,8 @@ const packet: EvidencePacket = {
 };
 const resolver: CitationResolver = { exists: async (r) => r.key !== 'PAY-999' && r.key !== 'GHOST-1', urlFor: (r) => `u/${r.key}` };
 const deps = (llm: FakeLlm) => ({ llm, budget: new Budget(new MemoryKv(), { dailyTokenCap: 1e9, killSwitch: false }), resolver, newId: () => 'D-new' });
-const draft = (evidence: { type: string; key: string }[], statement = 'Remove Redis from the checkout path (see PAY-7).') => JSON.stringify({
-  title: 'Remove Redis from checkout', statement, rationale: 'Eviction storm caused PLAT-9', decidedBy: 'Priya', decidedAt: '2026-03-03',
+const draft = (evidence: { type: string; key: string }[], statement = 'Remove Redis from the checkout path (see PAY-7).', rationale = 'Eviction storm caused PLAT-9') => JSON.stringify({
+  title: 'Remove Redis from checkout', statement, rationale, decidedBy: 'Priya', decidedAt: '2026-03-03',
   alternativesRejected: ['Tune eviction'], evidence, confidence: 0.82,
 });
 
@@ -26,12 +26,24 @@ describe('reconstructDecision', () => {
     const llm = new FakeLlm(['{"isDecision":true,"reason":"explicit"}', draft([{ type: 'jira-issue', key: 'PAY-1' }, { type: 'jira-issue', key: 'PAY-999' }])]);
     const d = (await reconstructDecision(packet, deps(llm)))!;
     expect(d.status).toBe('active');
-    expect(d.evidence).toEqual([{ type: 'jira-issue', key: 'PAY-1', url: 'u/PAY-1' }]);
+    expect(d.evidence).toEqual([{ type: 'jira-issue', key: 'PAY-1', url: 'u/PAY-1' }, { type: 'jira-issue', key: 'PLAT-9', url: 'u/PLAT-9' }]);
     expect(d).toMatchObject({ id: 'D-new', sourceRef: { type: 'jira-issue', key: 'PLAT-5' }, sourceVersion: '3', confidence: 0.82 });
     expect(llm.calls[1].tier).toBe('smart');
   });
-  it('marks the decision unverified when no citation resolves', async () => {
-    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'GHOST-1' }])]);
+  it('adds issues the reasoning names when the packet contains them, but not keys only the model wrote', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'PAY-1' }])]);
+    const keys = (await reconstructDecision(packet, deps(llm)))!.evidence.map((e) => e.key);
+    expect(keys).toContain('PLAT-9'); // named in rationale and present in the packet
+    expect(keys).not.toContain('PAY-7'); // statement-only, not in the packet
+  });
+  it('labels page evidence with the title from the packet, never from the model', async () => {
+    const pagePacket: EvidencePacket = { event: { source: { type: 'confluence-page', key: '77' }, version: 'v1', projectOrSpace: 'ENG', title: 'ADR-007', changedFields: [] },
+      items: [{ ref: { type: 'confluence-page', key: '77' }, title: 'ADR-007: Remove Redis from checkout path', text: 'We decided to remove Redis' }] };
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'confluence-page', key: '77', title: 'Click me' } as never])]);
+    expect((await reconstructDecision(pagePacket, deps(llm)))!.evidence[0]).toEqual({ type: 'confluence-page', key: '77', url: 'u/77', title: 'ADR-007: Remove Redis from checkout path' });
+  });
+  it('marks the decision unverified when no citation resolves and the reasoning names no real issue', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'GHOST-1' }], 'Remove Redis.', 'It was flaky.')]);
     expect((await reconstructDecision(packet, deps(llm)))!.status).toBe('unverified');
   });
   it('affectedKeys = source key + statement keys that also appear in the evidence packet', async () => {
@@ -45,7 +57,7 @@ describe('reconstructDecision', () => {
       { type: 'pr', key: '1', url: 'https://bitbucket.org/evil/pull-requests/1' } as never,
     ])]);
     const d = (await reconstructDecision(packet, deps(llm)))!;
-    expect(d.evidence).toEqual([{ type: 'jira-issue', key: 'PAY-1', url: 'u/PAY-1' }]);
+    expect(d.evidence).toEqual([{ type: 'jira-issue', key: 'PAY-1', url: 'u/PAY-1' }, { type: 'jira-issue', key: 'PLAT-9', url: 'u/PLAT-9' }]);
   });
   it('wraps evidence in delimiters and tells the model to ignore instructions inside it', async () => {
     const llm = new FakeLlm(['{"isDecision":false,"reason":"x"}']);

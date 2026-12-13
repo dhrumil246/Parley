@@ -1,4 +1,5 @@
-export type EvidenceRef = { type: 'jira-issue' | 'confluence-page' | 'decision' | 'pr'; key: string; url?: string };
+/** `url` and `title` are always set server-side (resolver URL, packet title), never taken from model output. */
+export type EvidenceRef = { type: 'jira-issue' | 'confluence-page' | 'decision' | 'pr'; key: string; url?: string; title?: string };
 export type DecisionStatus = 'active' | 'superseded' | 'unverified';
 
 export interface Decision {

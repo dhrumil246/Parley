@@ -68,7 +68,16 @@ export async function reconstructDecision(p: EvidencePacket, deps: { llm: Llm; b
   const draft = await completeJson(deps.llm, { tier: 'smart', system: RECONSTRUCT_SYSTEM, messages: [{ role: 'user', content: text }], maxTokens: 1200 }, DecisionDraftSchema, deps.budget);
   if (!draft) return null;
 
-  const { valid } = await verifyCitations(draft.evidence, deps.resolver);
+  // Issues the reasoning names count as evidence only if the packet really contains them.
+  const inPacket = new Set([...p.items.map((i) => i.ref.key), ...extractIssueKeys(packetText(p))]);
+  const cited = new Set(draft.evidence.map((e) => e.key));
+  const named = extractIssueKeys(`${draft.rationale} ${draft.statement}`).filter((k) => inPacket.has(k) && !cited.has(k))
+    .map((key) => ({ type: 'jira-issue' as const, key }));
+  const checked = (await verifyCitations([...draft.evidence, ...named], deps.resolver)).valid;
+  const valid = checked.map((e) => {
+    const title = e.type === 'confluence-page' ? p.items.find((i) => i.ref.key === e.key)?.title : undefined;
+    return title ? { ...e, title } : e;
+  });
   return {
     id: deps.newId(), title: draft.title, statement: draft.statement, rationale: draft.rationale,
     decidedBy: draft.decidedBy, decidedAt: draft.decidedAt, status: valid.length ? 'active' : 'unverified',
