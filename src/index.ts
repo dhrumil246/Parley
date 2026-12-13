@@ -182,7 +182,12 @@ async function rovoDeps(): Promise<RovoDeps> {
   };
 }
 const rovo = (fn: (p: any, d: RovoDeps) => Promise<string>) => async (payload: any) => {
-  try { return await fn({ ...payload, issueKey: payload?.issueKey || payload?.context?.jira?.issueKey }, await rovoDeps()); }
+  try {
+    const p = { ...payload, issueKey: payload?.issueKey || payload?.context?.jira?.issueKey };
+    const out = await fn(p, await rovoDeps());
+    console.info(`parley rovo ${fn.name} issue=${p.issueKey ?? '-'}: ${out.length} chars`);
+    return out;
+  }
   catch (e) { console.error('parley rovo action failed', e); return `Parley could not do that: ${(e as Error).message}`; }
 };
 export const rovoStart = rovo(rovoStartSummit);
