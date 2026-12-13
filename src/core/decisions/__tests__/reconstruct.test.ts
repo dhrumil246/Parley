@@ -1,0 +1,75 @@
+import { describe, it, expect } from 'vitest';
+import { reconstructDecision, buildPacket, adfToText, type EvidencePacket } from '../reconstruct';
+import { Budget } from '../../budget';
+import { FakeLlm, MemoryKv } from '../../../test/fakes';
+import type { CitationResolver } from '../../citations';
+import type { JiraClient } from '../../../platform/jira';
+
+const packet: EvidencePacket = {
+  event: { source: { type: 'jira-issue', key: 'PLAT-5' }, version: '3', projectOrSpace: 'PLAT', title: 'Remove Redis', changedFields: [], newComment: 'We decided to remove Redis' },
+  items: [{ ref: { type: 'jira-issue', key: 'PLAT-5' }, title: 'Remove Redis', text: 'We decided to remove Redis after PLAT-9' }],
+};
+const resolver: CitationResolver = { exists: async (r) => r.key !== 'PAY-999' && r.key !== 'GHOST-1', urlFor: (r) => `u/${r.key}` };
+const deps = (llm: FakeLlm) => ({ llm, budget: new Budget(new MemoryKv(), { dailyTokenCap: 1e9, killSwitch: false }), resolver, newId: () => 'D-new' });
+const draft = (evidence: { type: string; key: string }[], statement = 'Remove Redis from the checkout path (see PAY-7).') => JSON.stringify({
+  title: 'Remove Redis from checkout', statement, rationale: 'Eviction storm caused PLAT-9', decidedBy: 'Priya', decidedAt: '2026-03-03',
+  alternativesRejected: ['Tune eviction'], evidence, confidence: 0.82,
+});
+
+describe('reconstructDecision', () => {
+  it('returns null and never calls the smart tier when the classifier says no', async () => {
+    const llm = new FakeLlm(['{"isDecision":false,"reason":"chit-chat"}']);
+    expect(await reconstructDecision(packet, deps(llm))).toBeNull();
+    expect(llm.calls.map((c) => c.tier)).toEqual(['fast']);
+  });
+  it('keeps only resolvable citations and marks the decision active', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"explicit"}', draft([{ type: 'jira-issue', key: 'PAY-1' }, { type: 'jira-issue', key: 'PAY-999' }])]);
+    const d = (await reconstructDecision(packet, deps(llm)))!;
+    expect(d.status).toBe('active');
+    expect(d.evidence).toEqual([{ type: 'jira-issue', key: 'PAY-1', url: 'u/PAY-1' }]);
+    expect(d).toMatchObject({ id: 'D-new', sourceRef: { type: 'jira-issue', key: 'PLAT-5' }, sourceVersion: '3', confidence: 0.82 });
+    expect(llm.calls[1].tier).toBe('smart');
+  });
+  it('marks the decision unverified when no citation resolves', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'GHOST-1' }])]);
+    expect((await reconstructDecision(packet, deps(llm)))!.status).toBe('unverified');
+  });
+  it('affectedKeys includes the source key and issue keys in the statement', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', draft([{ type: 'jira-issue', key: 'PAY-1' }])]);
+    const d = (await reconstructDecision(packet, deps(llm)))!;
+    expect(d.affectedKeys).toEqual(expect.arrayContaining(['PLAT-5', 'PAY-7']));
+  });
+  it('returns null when the model never produces a valid draft', async () => {
+    const llm = new FakeLlm(['{"isDecision":true,"reason":"x"}', 'nope', 'still nope']);
+    expect(await reconstructDecision(packet, deps(llm))).toBeNull();
+  });
+});
+
+describe('adfToText', () => {
+  it('flattens nested ADF text nodes', () => {
+    expect(adfToText({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'We decided ' }, { type: 'text', text: 'X' }] }, { type: 'paragraph', content: [{ type: 'text', text: 'Y' }] }] }))
+      .toBe('We decided X\nY');
+    expect(adfToText(null)).toBe('');
+  });
+});
+
+describe('buildPacket', () => {
+  it('collects the issue, its comments and linked issues', async () => {
+    const jira: JiraClient = {
+      get: async (p: string) => {
+        if (p.startsWith('/rest/api/3/issue/PLAT-5')) return { key: 'PLAT-5', fields: {
+          summary: 'Remove Redis', description: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'desc' }] }] },
+          comment: { comments: [{ body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'We decided' }] }] } }] },
+          issuelinks: [{ type: { name: 'Relates' }, outwardIssue: { key: 'PLAT-9', fields: { summary: 'INCIDENT: eviction storm' } } }],
+        } } as never;
+        throw new Error(p);
+      },
+      post: async () => { throw new Error('no'); }, put: async () => { throw new Error('no'); },
+    };
+    const p = await buildPacket(packet.event, { jira, confluence: { get: async () => { throw new Error('no'); } } });
+    expect(p.items).toEqual([
+      { ref: { type: 'jira-issue', key: 'PLAT-5' }, title: 'Remove Redis', text: 'desc\n\nComments:\nWe decided' },
+      { ref: { type: 'jira-issue', key: 'PLAT-9' }, title: 'INCIDENT: eviction storm', text: '' },
+    ]);
+  });
+});
