@@ -91,6 +91,9 @@ describe('growthSamples', () => {
     expect(s.reduce((a, b) => a + b, 0)).toBe(3);
     expect(s.length).toBeGreaterThanOrEqual(3);
   });
+  it('gives no estimate when the epic or child dates are missing', () => {
+    expect(growthSamples([undefined as unknown as string, '2026-11-20'], undefined as unknown as string, '2026-12-14')).toEqual([]);
+  });
   it('gives no estimate for an epic younger than three weeks', () => {
     expect(growthSamples(['2026-12-13', '2026-12-13'], '2026-12-13', '2026-12-14')).toEqual([]);
   });
