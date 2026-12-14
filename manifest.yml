@@ -90,6 +90,10 @@ modules:
       function: rovo-start
       actionVerb: TRIGGER
       description: Convenes a Parley summit where team delegates negotiate the current cross-team conflicts. Proposes a deal; changes nothing in Jira.
+  scheduledTrigger:
+    - key: nightly-summit
+      function: nightly
+      interval: hour
   trigger:
     - key: jira-events
       function: on-jira-event
@@ -130,6 +134,9 @@ modules:
     - key: history-scan
       handler: index.historyScan
       timeoutSeconds: 900
+    - key: nightly
+      handler: index.nightly
+      timeoutSeconds: 120
     - key: rovo-why
       handler: index.rovoWhy
     - key: rovo-reversal

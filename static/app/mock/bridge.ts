@@ -14,6 +14,7 @@ const deal = { id: 'DL-1', status: 'proposed', errors: [], respects: ['D-7'], ov
   { kind: 'changeDueDate', issueKey: 'PAY-12', dueDate: '2027-01-26', rationale: 'Two weeks absorbs the hand-off.', evidence: [] }] };
 const decision = { id: 'D-7', title: 'Remove Redis from the checkout path', statement: 'Checkout must not depend on Redis caching.', rationale: 'The March eviction storm took checkout down for 40 minutes (PLAT-9).', decidedBy: 'Priya Natarajan', decidedAt: '2026-03-03', status: 'active', sourceRef: { type: 'confluence-page', key: '77' }, confidence: 0.9, alternativesRejected: ['Bigger Redis cluster', 'Client-side retry only'], affectedKeys: ['PAY-12'], evidence: [{ type: 'confluence-page', key: 'ADR-007', url: '#' }, { type: 'jira-issue', key: 'PLAT-9', url: '#' }] };
 const data: Record<string, unknown> = {
+  pendingDeals: [{ ...deal, summitId: 'S-1' }],
   listSummits: [{ id: 'S-1', status: 'running', trigger: 'manual', createdAt: new Date().toISOString(), agenda: [] }, { id: 'S-0', status: 'no_conflicts', trigger: 'scheduled', createdAt: '2026-12-10T02:10:00Z', agenda: [] }],
   getSummit: { summit: { id: 'S-1', status: 'running', agenda: [{ id: 'c1', description: 'PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.' }] }, turns, deal },
   listDecisions: [decision],

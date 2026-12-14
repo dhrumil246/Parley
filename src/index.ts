@@ -21,6 +21,7 @@ import { getDecision } from './db/decisions';
 import { db, appDeps, rememberSite, userView, newId, today, site } from './handlers/deps';
 import { rovoStartSummit, rovoExplainDeal, rovoWhyIsThis, rovoListDecisions, rovoCheckReversal, type RovoDeps } from './handlers/rovo';
 import { adfToText } from './core/decisions/reconstruct';
+import { nightlyTick, localClock } from './handlers/scheduled';
 
 const resolver = new Resolver();
 type Req = { payload: any; context: any };
@@ -195,3 +196,17 @@ export const rovoDeal = rovo(rovoExplainDeal);
 export const rovoWhy = rovo(rovoWhyIsThis);
 export const rovoDecisions = rovo(rovoListDecisions);
 export const rovoReversal = rovo(rovoCheckReversal);
+
+// ---- nightly summit (hourly scheduled trigger; acts in the 02:00 hour, site time) ----
+export async function nightly() {
+  const settings = await getSettings(forgeKv);
+  const r = await nightlyTick({
+    kv: forgeKv, settings,
+    clock: async () => {
+      const info = await jiraAsApp.get<any>('/rest/api/3/serverInfo').catch(() => null);
+      return localClock(new Date(), typeof info?.serverTimeZone === 'string' ? info.serverTimeZone : 'UTC');
+    },
+    start: async () => startSummit({ sql: await db(), queue: forgeQueues, work: () => loadWork(settings, jiraAsApp, today()), today: today(), trigger: 'scheduled' }),
+  });
+  console.info(`parley nightly: ${r}`);
+}

@@ -20,7 +20,11 @@ export function Summit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  const loadList = useCallback(() => call<SummitRec[]>('listSummits').then((l) => { setList(l); setSel((s) => s ?? l[0]?.id ?? null); }, setError), []);
+  const [pending, setPending] = useState<{ id: string; summitId: string }[]>([]);
+  const loadList = useCallback(() => {
+    call<{ id: string; summitId: string }[]>('pendingDeals').then(setPending, () => setPending([]));
+    return call<SummitRec[]>('listSummits').then((l) => { setList(l); setSel((s) => s ?? l[0]?.id ?? null); }, setError);
+  }, []);
   const loadDetail = useCallback(() => { if (sel) call<Detail>('getSummit', { id: sel }).then(setDetail, setError); }, [sel]);
   useEffect(() => { loadList(); }, [loadList]);
   useEffect(() => { setDetail(null); loadDetail(); }, [loadDetail]);
@@ -39,6 +43,11 @@ export function Summit() {
       <aside className="rail">
         <button className="primary" onClick={start} disabled={busy}>{busy ? 'Checking the plan…' : 'Convene a summit'}</button>
         <ErrorNote error={error} />
+        {pending.length > 0 && (
+          <button className="awaiting" onClick={() => setSel(pending[0].summitId)}>
+            {pending.length} {pending.length === 1 ? 'deal' : 'deals'} awaiting approval
+          </button>
+        )}
         <ol className="history">
           {list.map((s) => (
             <li key={s.id}>
