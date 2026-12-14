@@ -1,0 +1,506 @@
+{
+ "n": 62,
+ "hitRate": 0.435,
+ "brier": 0.522,
+ "baseRate": 0.629,
+ "calibration": [
+  {
+   "bin": "0.0–0.1",
+   "predicted": 0.004,
+   "observed": 0.566,
+   "count": 53
+  },
+  {
+   "bin": "0.1–0.2",
+   "predicted": 0.133,
+   "observed": 1,
+   "count": 2
+  },
+  {
+   "bin": "0.2–0.3",
+   "predicted": 0,
+   "observed": 0,
+   "count": 0
+  },
+  {
+   "bin": "0.3–0.4",
+   "predicted": 0.38,
+   "observed": 1,
+   "count": 1
+  },
+  {
+   "bin": "0.4–0.5",
+   "predicted": 0.451,
+   "observed": 1,
+   "count": 2
+  },
+  {
+   "bin": "0.5–0.6",
+   "predicted": 0.525,
+   "observed": 1,
+   "count": 1
+  },
+  {
+   "bin": "0.6–0.7",
+   "predicted": 0,
+   "observed": 0,
+   "count": 0
+  },
+  {
+   "bin": "0.7–0.8",
+   "predicted": 0,
+   "observed": 0,
+   "count": 0
+  },
+  {
+   "bin": "0.8–0.9",
+   "predicted": 0,
+   "observed": 0,
+   "count": 0
+  },
+  {
+   "bin": "0.9–1.0",
+   "predicted": 0.992,
+   "observed": 1,
+   "count": 3
+  }
+ ],
+ "generatedAt": "2026-12-14",
+ "source": "Apache Kafka public Jira (issues.apache.org), 23 minor releases 2.1.0–4.4.0, 7359 issues fetched 2026-12-14. Target = previous release + median earlier gap; snapshots 8/4/2 weeks before target.",
+ "snapshots": [
+  {
+   "asOf": "2018-10-29",
+   "release": "Kafka 2.1.0",
+   "target": "2018-12-24",
+   "remaining": 13,
+   "actual": "2018-11-20"
+  },
+  {
+   "asOf": "2019-01-27",
+   "release": "Kafka 2.2.0",
+   "target": "2019-03-24",
+   "remaining": 17,
+   "actual": "2019-03-22"
+  },
+  {
+   "asOf": "2019-02-24",
+   "release": "Kafka 2.2.0",
+   "target": "2019-03-24",
+   "remaining": 11,
+   "actual": "2019-03-22"
+  },
+  {
+   "asOf": "2019-03-10",
+   "release": "Kafka 2.2.0",
+   "target": "2019-03-24",
+   "remaining": 6,
+   "actual": "2019-03-22"
+  },
+  {
+   "asOf": "2019-05-29",
+   "release": "Kafka 2.3.0",
+   "target": "2019-07-24",
+   "remaining": 23,
+   "actual": "2019-06-25"
+  },
+  {
+   "asOf": "2019-08-30",
+   "release": "Kafka 2.4.0",
+   "target": "2019-10-25",
+   "remaining": 75,
+   "actual": "2019-12-16"
+  },
+  {
+   "asOf": "2019-09-27",
+   "release": "Kafka 2.4.0",
+   "target": "2019-10-25",
+   "remaining": 76,
+   "actual": "2019-12-16"
+  },
+  {
+   "asOf": "2019-10-11",
+   "release": "Kafka 2.4.0",
+   "target": "2019-10-25",
+   "remaining": 49,
+   "actual": "2019-12-16"
+  },
+  {
+   "asOf": "2020-02-22",
+   "release": "Kafka 2.5.0",
+   "target": "2020-04-18",
+   "remaining": 24,
+   "actual": "2020-04-14"
+  },
+  {
+   "asOf": "2020-03-21",
+   "release": "Kafka 2.5.0",
+   "target": "2020-04-18",
+   "remaining": 20,
+   "actual": "2020-04-14"
+  },
+  {
+   "asOf": "2020-04-04",
+   "release": "Kafka 2.5.0",
+   "target": "2020-04-18",
+   "remaining": 18,
+   "actual": "2020-04-14"
+  },
+  {
+   "asOf": "2020-06-19",
+   "release": "Kafka 2.6.0",
+   "target": "2020-08-14",
+   "remaining": 23,
+   "actual": "2020-08-03"
+  },
+  {
+   "asOf": "2020-07-17",
+   "release": "Kafka 2.6.0",
+   "target": "2020-08-14",
+   "remaining": 18,
+   "actual": "2020-08-03"
+  },
+  {
+   "asOf": "2020-07-31",
+   "release": "Kafka 2.6.0",
+   "target": "2020-08-14",
+   "remaining": 12,
+   "actual": "2020-08-03"
+  },
+  {
+   "asOf": "2020-10-08",
+   "release": "Kafka 2.7.0",
+   "target": "2020-12-03",
+   "remaining": 40,
+   "actual": "2020-12-18"
+  },
+  {
+   "asOf": "2020-11-05",
+   "release": "Kafka 2.7.0",
+   "target": "2020-12-03",
+   "remaining": 10,
+   "actual": "2020-12-18"
+  },
+  {
+   "asOf": "2020-11-19",
+   "release": "Kafka 2.7.0",
+   "target": "2020-12-03",
+   "remaining": 8,
+   "actual": "2020-12-18"
+  },
+  {
+   "asOf": "2021-02-22",
+   "release": "Kafka 2.8.0",
+   "target": "2021-04-19",
+   "remaining": 28,
+   "actual": "2021-04-18"
+  },
+  {
+   "asOf": "2021-03-22",
+   "release": "Kafka 2.8.0",
+   "target": "2021-04-19",
+   "remaining": 17,
+   "actual": "2021-04-18"
+  },
+  {
+   "asOf": "2021-04-05",
+   "release": "Kafka 2.8.0",
+   "target": "2021-04-19",
+   "remaining": 15,
+   "actual": "2021-04-18"
+  },
+  {
+   "asOf": "2021-06-23",
+   "release": "Kafka 3.0.0",
+   "target": "2021-08-18",
+   "remaining": 97,
+   "actual": "2021-09-20"
+  },
+  {
+   "asOf": "2021-07-21",
+   "release": "Kafka 3.0.0",
+   "target": "2021-08-18",
+   "remaining": 40,
+   "actual": "2021-09-20"
+  },
+  {
+   "asOf": "2021-08-04",
+   "release": "Kafka 3.0.0",
+   "target": "2021-08-18",
+   "remaining": 30,
+   "actual": "2021-09-20"
+  },
+  {
+   "asOf": "2021-11-25",
+   "release": "Kafka 3.1.0",
+   "target": "2022-01-20",
+   "remaining": 13,
+   "actual": "2022-01-24"
+  },
+  {
+   "asOf": "2021-12-23",
+   "release": "Kafka 3.1.0",
+   "target": "2022-01-20",
+   "remaining": 9,
+   "actual": "2022-01-24"
+  },
+  {
+   "asOf": "2022-01-06",
+   "release": "Kafka 3.1.0",
+   "target": "2022-01-20",
+   "remaining": 9,
+   "actual": "2022-01-24"
+  },
+  {
+   "asOf": "2022-04-02",
+   "release": "Kafka 3.2.0",
+   "target": "2022-05-28",
+   "remaining": 12,
+   "actual": "2022-05-17"
+  },
+  {
+   "asOf": "2022-04-30",
+   "release": "Kafka 3.2.0",
+   "target": "2022-05-28",
+   "remaining": 6,
+   "actual": "2022-05-17"
+  },
+  {
+   "asOf": "2022-05-14",
+   "release": "Kafka 3.2.0",
+   "target": "2022-05-28",
+   "remaining": 6,
+   "actual": "2022-05-17"
+  },
+  {
+   "asOf": "2022-07-22",
+   "release": "Kafka 3.3.0",
+   "target": "2022-09-16",
+   "remaining": 21,
+   "actual": "2022-09-28"
+  },
+  {
+   "asOf": "2022-08-19",
+   "release": "Kafka 3.3.0",
+   "target": "2022-09-16",
+   "remaining": 14,
+   "actual": "2022-09-28"
+  },
+  {
+   "asOf": "2022-09-02",
+   "release": "Kafka 3.3.0",
+   "target": "2022-09-16",
+   "remaining": 13,
+   "actual": "2022-09-28"
+  },
+  {
+   "asOf": "2022-12-05",
+   "release": "Kafka 3.4.0",
+   "target": "2023-01-30",
+   "remaining": 26,
+   "actual": "2023-02-07"
+  },
+  {
+   "asOf": "2023-01-02",
+   "release": "Kafka 3.4.0",
+   "target": "2023-01-30",
+   "remaining": 17,
+   "actual": "2023-02-07"
+  },
+  {
+   "asOf": "2023-01-16",
+   "release": "Kafka 3.4.0",
+   "target": "2023-01-30",
+   "remaining": 17,
+   "actual": "2023-02-07"
+  },
+  {
+   "asOf": "2023-04-16",
+   "release": "Kafka 3.5.0",
+   "target": "2023-06-11",
+   "remaining": 42,
+   "actual": "2023-06-15"
+  },
+  {
+   "asOf": "2023-05-14",
+   "release": "Kafka 3.5.0",
+   "target": "2023-06-11",
+   "remaining": 23,
+   "actual": "2023-06-15"
+  },
+  {
+   "asOf": "2023-05-28",
+   "release": "Kafka 3.5.0",
+   "target": "2023-06-11",
+   "remaining": 19,
+   "actual": "2023-06-15"
+  },
+  {
+   "asOf": "2023-08-24",
+   "release": "Kafka 3.6.0",
+   "target": "2023-10-19",
+   "remaining": 38,
+   "actual": "2023-10-10"
+  },
+  {
+   "asOf": "2023-09-21",
+   "release": "Kafka 3.6.0",
+   "target": "2023-10-19",
+   "remaining": 10,
+   "actual": "2023-10-10"
+  },
+  {
+   "asOf": "2023-10-05",
+   "release": "Kafka 3.6.0",
+   "target": "2023-10-19",
+   "remaining": 8,
+   "actual": "2023-10-10"
+  },
+  {
+   "asOf": "2023-12-17",
+   "release": "Kafka 3.7.0",
+   "target": "2024-02-11",
+   "remaining": 54,
+   "actual": "2024-02-27"
+  },
+  {
+   "asOf": "2024-01-14",
+   "release": "Kafka 3.7.0",
+   "target": "2024-02-11",
+   "remaining": 23,
+   "actual": "2024-02-27"
+  },
+  {
+   "asOf": "2024-01-28",
+   "release": "Kafka 3.7.0",
+   "target": "2024-02-11",
+   "remaining": 22,
+   "actual": "2024-02-27"
+  },
+  {
+   "asOf": "2024-05-07",
+   "release": "Kafka 3.8.0",
+   "target": "2024-07-02",
+   "remaining": 86,
+   "actual": "2024-07-29"
+  },
+  {
+   "asOf": "2024-06-04",
+   "release": "Kafka 3.8.0",
+   "target": "2024-07-02",
+   "remaining": 40,
+   "actual": "2024-07-29"
+  },
+  {
+   "asOf": "2024-06-18",
+   "release": "Kafka 3.8.0",
+   "target": "2024-07-02",
+   "remaining": 11,
+   "actual": "2024-07-29"
+  },
+  {
+   "asOf": "2024-10-07",
+   "release": "Kafka 3.9.0",
+   "target": "2024-12-02",
+   "remaining": 5,
+   "actual": "2024-11-07"
+  },
+  {
+   "asOf": "2024-11-04",
+   "release": "Kafka 3.9.0",
+   "target": "2024-12-02",
+   "remaining": 2,
+   "actual": "2024-11-07"
+  },
+  {
+   "asOf": "2025-01-16",
+   "release": "Kafka 4.0.0",
+   "target": "2025-03-13",
+   "remaining": 83,
+   "actual": "2025-03-18"
+  },
+  {
+   "asOf": "2025-02-13",
+   "release": "Kafka 4.0.0",
+   "target": "2025-03-13",
+   "remaining": 22,
+   "actual": "2025-03-18"
+  },
+  {
+   "asOf": "2025-02-27",
+   "release": "Kafka 4.0.0",
+   "target": "2025-03-13",
+   "remaining": 16,
+   "actual": "2025-03-18"
+  },
+  {
+   "asOf": "2025-05-27",
+   "release": "Kafka 4.1.0",
+   "target": "2025-07-22",
+   "remaining": 58,
+   "actual": "2025-09-02"
+  },
+  {
+   "asOf": "2025-06-24",
+   "release": "Kafka 4.1.0",
+   "target": "2025-07-22",
+   "remaining": 20,
+   "actual": "2025-09-02"
+  },
+  {
+   "asOf": "2025-07-08",
+   "release": "Kafka 4.1.0",
+   "target": "2025-07-22",
+   "remaining": 11,
+   "actual": "2025-09-02"
+  },
+  {
+   "asOf": "2025-11-13",
+   "release": "Kafka 4.2.0",
+   "target": "2026-01-08",
+   "remaining": 56,
+   "actual": "2026-02-17"
+  },
+  {
+   "asOf": "2025-12-11",
+   "release": "Kafka 4.2.0",
+   "target": "2026-01-08",
+   "remaining": 15,
+   "actual": "2026-02-17"
+  },
+  {
+   "asOf": "2025-12-25",
+   "release": "Kafka 4.2.0",
+   "target": "2026-01-08",
+   "remaining": 12,
+   "actual": "2026-02-17"
+  },
+  {
+   "asOf": "2026-04-30",
+   "release": "Kafka 4.3.0",
+   "target": "2026-06-25",
+   "remaining": 4,
+   "actual": "2026-05-22"
+  },
+  {
+   "asOf": "2026-08-02",
+   "release": "Kafka 4.4.0",
+   "target": "2026-09-27",
+   "remaining": 43,
+   "actual": "2026-10-26"
+  },
+  {
+   "asOf": "2026-08-30",
+   "release": "Kafka 4.4.0",
+   "target": "2026-09-27",
+   "remaining": 10,
+   "actual": "2026-10-26"
+  },
+  {
+   "asOf": "2026-09-13",
+   "release": "Kafka 4.4.0",
+   "target": "2026-09-27",
+   "remaining": 5,
+   "actual": "2026-10-26"
+  }
+ ]
+}

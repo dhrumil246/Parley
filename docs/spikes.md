@@ -13,3 +13,17 @@
 | Runs on Atlassian | ✅ eligible (v2.2.0) after removing the spike web trigger. Rule: no web triggers in Parley. |
 
 Tooling notes: Forge CLI 16.1 needs Node ≥ 22.23.4 (using 22.24.0 via nvm). tsconfig must not set `noEmit` (ts-loader bundling); typecheck uses `tsc --noEmit`.
+
+## Kafka backtest (Task 9, 2026-12-14)
+
+`npx tsx scripts/build-backtest.ts` on Apache Kafka's public Jira: 23 minor releases (2.1.0–4.4.0), 7,359 issues, n = 62 snapshots (8/4/2 weeks before each release's target).
+
+| metric | value |
+|---|---|
+| n | 62 |
+| hitRate (pSlip ≥ 0.5 called it) | 0.435 |
+| brier | 0.522 |
+| base rate (share that slipped) | 0.629 |
+
+Below the 0.6 bar: **not for the video as a headline.** The forecaster reads ticket backlog vs throughput; Kafka's slips come from the release process (freeze, RC votes), which tickets don't show, so it predicts "on time" (p < 0.1) for 53 of 62. When it did flag risk (p ≥ 0.1, 9 snapshots), all 9 slipped.
+Limits: target dates are reconstructed (previous release + median earlier gap), and fixVersion is often set at resolution, so scope is seen with hindsight.
