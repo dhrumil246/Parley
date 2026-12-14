@@ -1,6 +1,6 @@
 import type { JiraClient } from './jira';
 import type { Settings, Team, WorkBucket } from '../core/types';
-import { throughputSamples, weeklyResolvedFromChangelog } from '../core/forecast/throughput';
+import { throughputSamples, weeklyResolvedFromChangelog, growthSamples } from '../core/forecast/throughput';
 
 type JiraIssue = { key: string; fields: Record<string, any> };
 
@@ -14,12 +14,12 @@ const blockers = (i: JiraIssue): string[] =>
   (i.fields.issuelinks ?? []).filter((l: any) => l.type?.name === 'Blocks' && l.inwardIssue).map((l: any) => l.inwardIssue.key);
 
 export async function loadWork(settings: Settings, jira: JiraClient, now: string = new Date().toISOString().slice(0, 10)):
-  Promise<{ teams: Team[]; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; estimated: boolean }> {
+  Promise<{ teams: Team[]; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; estimated: boolean; growthByBucket: Record<string, number[]> }> {
   const teams = settings.teams;
   const epicTeam = new Map<string, string>();
   const epics: JiraIssue[] = [];
   for (const t of teams) {
-    for (const e of await search(jira, `project = "${t.projectKey}" AND issuetype = Epic AND duedate is not EMPTY AND statusCategory != Done`, ['summary', 'duedate', 'issuelinks'])) {
+    for (const e of await search(jira, `project = "${t.projectKey}" AND issuetype = Epic AND duedate is not EMPTY AND statusCategory != Done`, ['summary', 'duedate', 'issuelinks', 'created'])) {
       epics.push(e); epicTeam.set(e.key, t.id);
     }
   }
@@ -50,5 +50,14 @@ export async function loadWork(settings: Settings, jira: JiraClient, now: string
     samplesByTeam[t.id] = s.samples;
     estimated ||= s.estimated;
   }
-  return { teams, buckets, samplesByTeam, estimated };
+  // Scope growth per epic: children created over the last 12 weeks, any status.
+  const growthByBucket: Record<string, number[]> = {};
+  if (epics.length) {
+    const recent = await search(jira, `parent in (${epics.map((e) => e.key).join(',')}) AND created >= -12w`, ['parent', 'created']);
+    for (const e of epics) {
+      const g = growthSamples(recent.filter((c) => c.fields.parent?.key === e.key).map((c) => c.fields.created), e.fields.created, now);
+      if (g.length) growthByBucket[e.key] = g;
+    }
+  }
+  return { teams, buckets, samplesByTeam, estimated, growthByBucket };
 }

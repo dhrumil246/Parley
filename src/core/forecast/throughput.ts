@@ -17,3 +17,15 @@ export function weeklyResolvedFromChangelog(resolvedDates: string[], weeks: numb
   }
   return bins;
 }
+
+const WEEK = 7 * 864e5;
+/**
+ * Weekly scope growth of an epic: child issues created per week over the last 12 weeks, skipping the epic's first week
+ * (that's its original plan, not growth). Under two weeks of such history gives no estimate.
+ */
+export function growthSamples(childCreated: string[], epicCreated: string, now: string): number[] {
+  const start = Math.max(Date.parse(epicCreated) + WEEK, Date.parse(now) - 12 * WEEK);
+  const weeks = Math.floor((Date.parse(now) - start) / WEEK);
+  if (weeks < 2) return [];
+  return weeklyResolvedFromChangelog(childCreated.filter((d) => Date.parse(d) >= start), weeks, now);
+}

@@ -1,56 +1,56 @@
 {
  "n": 62,
- "hitRate": 0.435,
- "brier": 0.522,
+ "hitRate": 0.597,
+ "brier": 0.312,
  "baseRate": 0.629,
  "calibration": [
   {
    "bin": "0.0–0.1",
-   "predicted": 0.004,
-   "observed": 0.566,
-   "count": 53
+   "predicted": 0.031,
+   "observed": 0.4,
+   "count": 35
   },
   {
    "bin": "0.1–0.2",
-   "predicted": 0.133,
-   "observed": 1,
-   "count": 2
+   "predicted": 0.165,
+   "observed": 0.667,
+   "count": 3
   },
   {
    "bin": "0.2–0.3",
-   "predicted": 0,
-   "observed": 0,
-   "count": 0
+   "predicted": 0.242,
+   "observed": 0.667,
+   "count": 3
   },
   {
    "bin": "0.3–0.4",
-   "predicted": 0.38,
+   "predicted": 0.357,
    "observed": 1,
-   "count": 1
+   "count": 3
   },
   {
    "bin": "0.4–0.5",
-   "predicted": 0.451,
+   "predicted": 0.454,
+   "observed": 1,
+   "count": 4
+  },
+  {
+   "bin": "0.5–0.6",
+   "predicted": 0.58,
    "observed": 1,
    "count": 2
   },
   {
-   "bin": "0.5–0.6",
-   "predicted": 0.525,
-   "observed": 1,
-   "count": 1
-  },
-  {
    "bin": "0.6–0.7",
-   "predicted": 0,
-   "observed": 0,
-   "count": 0
+   "predicted": 0.653,
+   "observed": 1,
+   "count": 6
   },
   {
    "bin": "0.7–0.8",
-   "predicted": 0,
-   "observed": 0,
-   "count": 0
+   "predicted": 0.716,
+   "observed": 1,
+   "count": 1
   },
   {
    "bin": "0.8–0.9",
@@ -60,13 +60,13 @@
   },
   {
    "bin": "0.9–1.0",
-   "predicted": 0.992,
+   "predicted": 0.999,
    "observed": 1,
-   "count": 3
+   "count": 5
   }
  ],
  "generatedAt": "2026-12-14",
- "source": "Apache Kafka public Jira (issues.apache.org), 23 minor releases 2.1.0–4.4.0, 7359 issues fetched 2026-12-14. Target = previous release + median earlier gap; snapshots 8/4/2 weeks before target.",
+ "source": "Apache Kafka public Jira (issues.apache.org), 23 minor releases 2.1.0–4.4.0, 7359 issues fetched 2026-12-14. Target = previous release + median earlier gap; snapshots 8/4/2 weeks before target. Scope growth on.",
  "snapshots": [
   {
    "asOf": "2018-10-29",

@@ -6,16 +6,18 @@ const addWeeks = (start: string, w: number) => new Date(Date.parse(start) + w * 
 /**
  * Weekly-step Monte Carlo. Each week every team draws a throughput sample and spends it on its ready buckets
  * (all dependsOn finished in an earlier week), earliest targetDate first. Finish = end of the week remaining hits 0.
+ * Optional scope growth adds each open bucket's sampled weekly arrivals at the end of every week.
  */
 export function simulate(
   buckets: WorkBucket[],
   samplesByTeam: Record<string, number[]>,
-  opts: { runs?: number; seed?: number; startDate: string; horizonWeeks?: number; estimated?: boolean },
+  opts: { runs?: number; seed?: number; startDate: string; horizonWeeks?: number; estimated?: boolean; growthByBucket?: Record<string, number[]> },
 ): ForecastSummary {
-  const { runs = 2000, seed = 1, startDate, horizonWeeks = 52, estimated = false } = opts;
+  const { runs = 2000, seed = 1, startDate, horizonWeeks = 52, estimated = false, growthByBucket = {} } = opts;
   if (buckets.length === 0) return { buckets: [], expectedSlips: 0, estimated: false };
 
   const rand = mulberry32(seed);
+  const randGrowth = mulberry32(seed + 7919); // separate stream: adding growth never reshuffles throughput draws
   const order = [...buckets].sort((a, b) => a.targetDate.localeCompare(b.targetDate));
   const teams = [...new Set(buckets.map((b) => b.teamId))];
   const finishes: Record<string, number[]> = Object.fromEntries(buckets.map((b) => [b.id, []]));
@@ -41,6 +43,11 @@ export function simulate(
         }
       }
       for (const id of finishedThisWeek) done.set(id, w);
+      // Scope growth: open buckets gain the week's new issues, drawn from their own recent arrivals.
+      for (const b of buckets) {
+        const g = growthByBucket[b.id];
+        if (g?.length && !done.has(b.id)) left.set(b.id, left.get(b.id)! + g[Math.floor(randGrowth() * g.length)]);
+      }
     }
     for (const b of buckets) finishes[b.id].push(done.get(b.id) ?? horizonWeeks);
   }

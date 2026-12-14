@@ -18,7 +18,7 @@ export interface SummitState {
   summitId: string; phase: Phase; round: number; maxCounterRounds: number; agenda: Conflict[];
   teamIds: string[]; constraints: string[]; draftDeal: Deal | null; acceptedBy: string[];
 }
-export interface SummitContext { teams: Team[]; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; decisions: Decision[]; estimated: boolean }
+export interface SummitContext { teams: Team[]; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; decisions: Decision[]; estimated: boolean; growthByBucket?: Record<string, number[]> }
 export interface SummitDeps {
   llm: Llm; budget: Budget; resolver: CitationResolver; sql: Sql; publish: Publisher; queue: Enqueuer;
   loadContext: () => Promise<SummitContext>; issueExists: (key: string) => Promise<boolean>; newId: () => string; today: string;
@@ -59,7 +59,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
     if (state.phase === 'positions' && state.agenda.length === 0) return await finish('no_conflicts', 'No cross-team conflicts found. Nothing to negotiate.');
     const ctx = await deps.loadContext();
     known = ctx.decisions;
-    const forecast = simulate(ctx.buckets, ctx.samplesByTeam, { startDate: deps.today, estimated: ctx.estimated });
+    const forecast = simulate(ctx.buckets, ctx.samplesByTeam, { startDate: deps.today, estimated: ctx.estimated, growthByBucket: ctx.growthByBucket });
     const teamOf = (id: string) => ctx.teams.find((t) => t.id === id)!;
     const transcript = async () => (await listTurns(deps.sql, state.summitId)).filter((t) => t.kind !== 'system')
       .map((t) => `${t.speaker} (${t.kind}): ${t.content}`).join('\n');
@@ -129,7 +129,7 @@ export async function step(state: SummitState, deps: SummitDeps): Promise<Summit
 
       case 'score': {
         const deal = state.draftDeal!;
-        const { before, after } = scoreDeal(deal, ctx.buckets, ctx.samplesByTeam, ctx.teams, deps.today, ctx.estimated);
+        const { before, after } = scoreDeal(deal, ctx.buckets, ctx.samplesByTeam, ctx.teams, deps.today, ctx.estimated, ctx.growthByBucket);
         const scored: Deal = { ...deal, forecastBefore: before, forecastAfter: after };
         await saveDeal(deps.sql, scored);
         const s = await finish('done', `Deal ready for approval. Expected slips ${fmt(before)} → ${fmt(after)}${after.estimated ? ' (estimated)' : ''}.`);

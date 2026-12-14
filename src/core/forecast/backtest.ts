@@ -2,7 +2,7 @@ import type { WorkBucket } from '../types';
 import { simulate } from './montecarlo';
 
 /** One point in past time: what was open, the team's recent throughput, and when each scored bucket really finished. */
-export interface BacktestSnapshot { asOf: string; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; actualFinish: Record<string, string> }
+export interface BacktestSnapshot { asOf: string; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; actualFinish: Record<string, string>; growthByBucket?: Record<string, number[]> }
 export interface CalibrationBin { bin: string; predicted: number; observed: number; count: number }
 export interface BacktestResult { n: number; hitRate: number; brier: number; baseRate: number; calibration: CalibrationBin[]; generatedAt: string; source: string }
 
@@ -29,7 +29,7 @@ export function score(preds: { p: number; slipped: boolean }[]) {
 /** Replays the forecaster at each snapshot and scores its pSlip against what happened. */
 export function runBacktest(snaps: BacktestSnapshot[], opts: { runs?: number; seed?: number; now?: string; source?: string } = {}): BacktestResult {
   const preds = snaps.flatMap((s) => {
-    const f = simulate(s.buckets, s.samplesByTeam, { runs: opts.runs ?? 2000, seed: opts.seed ?? 1, startDate: s.asOf, horizonWeeks: 104 });
+    const f = simulate(s.buckets, s.samplesByTeam, { runs: opts.runs ?? 2000, seed: opts.seed ?? 1, startDate: s.asOf, horizonWeeks: 104, growthByBucket: s.growthByBucket });
     return f.buckets.flatMap((b) => {
       const actual = s.actualFinish[b.bucketId];
       const target = s.buckets.find((x) => x.id === b.bucketId)!.targetDate;

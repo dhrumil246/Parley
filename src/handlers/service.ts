@@ -16,10 +16,10 @@ import { listDecisions, getDecision } from '../db/decisions';
 import { reversalsForItem, type Reversal } from '../db/reversals';
 import { processChange, type PipelineDeps } from './pipeline';
 
-export type Work = { teams: Team[]; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; estimated: boolean };
+export type Work = { teams: Team[]; buckets: WorkBucket[]; samplesByTeam: Record<string, number[]>; estimated: boolean; growthByBucket?: Record<string, number[]> };
 
 export function forecastWork(w: Work, today: string) {
-  const forecast = simulate(w.buckets, w.samplesByTeam, { startDate: today, estimated: w.estimated });
+  const forecast = simulate(w.buckets, w.samplesByTeam, { startDate: today, estimated: w.estimated, growthByBucket: w.growthByBucket });
   return { forecast, conflicts: detectConflicts(w.buckets, forecast, w.teams, today) };
 }
 

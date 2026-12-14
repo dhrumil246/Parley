@@ -97,10 +97,10 @@ export async function validateDeal(deal: Deal, ctx: {
   return errors;
 }
 
-export function scoreDeal(deal: Deal, buckets: WorkBucket[], samples: Record<string, number[]>, teams: Team[], startDate: string, estimated = false):
+export function scoreDeal(deal: Deal, buckets: WorkBucket[], samples: Record<string, number[]>, teams: Team[], startDate: string, estimated = false, growthByBucket?: Record<string, number[]>):
   { before: ForecastSummary; after: ForecastSummary } {
   return {
-    before: simulate(buckets, samples, { startDate, estimated }),
-    after: simulate(applyOpsToBuckets(buckets, deal.operations, teams), samples, { startDate, estimated }),
+    before: simulate(buckets, samples, { startDate, estimated, growthByBucket }),
+    after: simulate(applyOpsToBuckets(buckets, deal.operations, teams), samples, { startDate, estimated, growthByBucket }),
   };
 }

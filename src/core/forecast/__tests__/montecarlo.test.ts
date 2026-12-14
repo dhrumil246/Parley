@@ -66,3 +66,32 @@ describe('weeklyResolvedFromChangelog', () => {
     expect(weeklyResolvedFromChangelog(['2027-01-28', '2027-01-27', '2027-01-20', '2026-01-01'], 3, now)).toEqual([0, 1, 2]);
   });
 });
+
+describe('scope growth', () => {
+  const b = { id: 'E', teamId: 't', title: 'E', targetDate: '2026-01-20', remaining: 10, dependsOn: [], issueKeys: [] };
+  it('new work arriving each week pushes the finish out', () => {
+    const plain = simulate([b], { t: [5] }, { startDate: '2026-01-01', runs: 50 });
+    expect(plain.buckets[0].pSlip).toBe(0);
+    const grows = simulate([b], { t: [5] }, { startDate: '2026-01-01', runs: 50, growthByBucket: { E: [5] } });
+    expect(grows.buckets[0].pSlip).toBe(1);
+  });
+  it('growth of zero changes nothing', () => {
+    const a = simulate([b], { t: [3, 6] }, { startDate: '2026-01-01', runs: 200, seed: 3 });
+    const z = simulate([b], { t: [3, 6] }, { startDate: '2026-01-01', runs: 200, seed: 3, growthByBucket: { E: [0] } });
+    expect(z.buckets[0].p50Finish).toBe(a.buckets[0].p50Finish);
+  });
+});
+
+import { growthSamples } from '../throughput';
+describe('growthSamples', () => {
+  it('counts weekly arrivals after the first week of the epic', () => {
+    const now = '2026-12-14';
+    // epic created 2026-10-01; one issue in its first week (original scope), three later
+    const s = growthSamples(['2026-10-02', '2026-11-20', '2026-11-21', '2026-12-10'], '2026-10-01', now);
+    expect(s.reduce((a, b) => a + b, 0)).toBe(3);
+    expect(s.length).toBeGreaterThanOrEqual(3);
+  });
+  it('gives no estimate for an epic younger than three weeks', () => {
+    expect(growthSamples(['2026-12-13', '2026-12-13'], '2026-12-13', '2026-12-14')).toEqual([]);
+  });
+});

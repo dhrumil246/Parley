@@ -48,7 +48,7 @@ async function download(): Promise<History> {
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)];
 
-function snapshots(h: History): BacktestSnapshot[] {
+function snapshots(h: History, growth: boolean): BacktestSnapshot[] {
   const out: BacktestSnapshot[] = [];
   const minorResolved = h.issues.filter((i) => i.resolved && i.fixVersions.length).map((i) => i.resolved!);
   const vs = h.versions;
@@ -61,7 +61,10 @@ function snapshots(h: History): BacktestSnapshot[] {
       if (asOf <= vs[k - 1].releaseDate) continue; // the previous release hadn't shipped yet: no plan to judge
       if (asOf >= v.releaseDate) continue; // already shipped: nothing left to forecast
       const remaining = h.issues.filter((i) => i.fixVersions.includes(v.name) && i.created <= asOf && (!i.resolved || i.resolved > asOf)).length;
+      // Arrivals: this release's issues created per week over the 12 weeks before the snapshot (past only).
+      const created = h.issues.filter((i) => i.fixVersions.includes(v.name) && i.created <= asOf).map((i) => i.created);
       out.push({ asOf, samplesByTeam: { kafka: weeklyResolvedFromChangelog(minorResolved, 12, asOf) },
+        ...(growth ? { growthByBucket: { [`${v.name}@${weeks}w`]: weeklyResolvedFromChangelog(created, 12, asOf) } } : {}),
         buckets: [{ id: `${v.name}@${weeks}w`, teamId: 'kafka', title: `Kafka ${v.name}`, targetDate: target, remaining, dependsOn: [], issueKeys: [] }],
         actualFinish: { [`${v.name}@${weeks}w`]: v.releaseDate } });
     }
@@ -73,13 +76,14 @@ const h: History = !process.argv.includes('--refresh') && existsSync(CACHE) ? JS
 mkdirSync('data', { recursive: true });
 writeFileSync(CACHE, JSON.stringify(h));
 
-const snaps = snapshots(h);
+const growth = !process.argv.includes('--no-growth');
+const snaps = snapshots(h, growth);
 const versionsScored = new Set(snaps.map((s) => s.buckets[0].title)).size;
 const result = runBacktest(snaps, { runs: 2000, seed: 7, now: h.fetchedAt,
   source: `Apache Kafka public Jira (issues.apache.org), ${versionsScored} minor releases ${snaps[0]?.buckets[0].title.slice(6)}–${snaps.at(-1)?.buckets[0].title.slice(6)}, `
-    + `${h.issues.length} issues fetched ${h.fetchedAt}. Target = previous release + median earlier gap; snapshots 8/4/2 weeks before target.` });
+    + `${h.issues.length} issues fetched ${h.fetchedAt}. Target = previous release + median earlier gap; snapshots 8/4/2 weeks before target. Scope growth ${growth ? 'on' : 'off'}.` });
 writeFileSync(OUT, JSON.stringify({ ...result, snapshots: snaps.map((s) => ({ asOf: s.asOf, release: s.buckets[0].title, target: s.buckets[0].targetDate,
   remaining: s.buckets[0].remaining, actual: Object.values(s.actualFinish)[0] })) }, null, 1));
 
 const weekly = weeklyResolvedFromChangelog(h.issues.filter((i) => i.resolved && i.fixVersions.length).map((i) => i.resolved!), 52 * 5, h.fetchedAt).filter((x) => x > 0);
-console.log({ n: result.n, hitRate: result.hitRate, brier: result.brier, baseRate: result.baseRate, priorShape: priorShapeFrom(weekly) });
+console.log({ growth, n: result.n, hitRate: result.hitRate, brier: result.brier, baseRate: result.baseRate, priorShape: priorShapeFrom(weekly) });

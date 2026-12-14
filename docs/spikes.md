@@ -27,3 +27,14 @@ Tooling notes: Forge CLI 16.1 needs Node ≥ 22.23.4 (using 22.24.0 via nvm). ts
 
 Below the 0.6 bar: **not for the video as a headline.** The forecaster reads ticket backlog vs throughput; Kafka's slips come from the release process (freeze, RC votes), which tickets don't show, so it predicts "on time" (p < 0.1) for 53 of 62. When it did flag risk (p ≥ 0.1, 9 snapshots), all 9 slipped.
 Limits: target dates are reconstructed (previous release + median earlier gap), and fixVersion is often set at resolution, so scope is seen with hindsight.
+
+### Update 2026-12-14: scope growth
+
+The forecaster assumed no new work arrives. Added scope growth: each open epic gains its own sampled weekly arrivals (issues created per week over the past 12 weeks, past data only). Same data, same snapshots, no tuning:
+
+| | without growth | with growth |
+|---|---|---|
+| hitRate | 0.435 | **0.597** |
+| brier | 0.522 | **0.312** |
+
+When it puts slip risk at 30% or more, all 21 of those releases slipped. Its weak spot is the low end: 40% of the 35 it scored under 10% still slipped. Still below always guessing "slip" (0.629 hit, Brier 0.233), so the backtest stays out of the headline. Defensible claim: "flags at 30%+ slipped 21 of 21 times on Kafka history". In Parley, an epic's first week of child issues counts as its plan, and epics under three weeks old get no growth estimate.
