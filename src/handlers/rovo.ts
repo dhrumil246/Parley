@@ -8,7 +8,7 @@ import { rankCandidates, judgeReversal } from '../core/decisions/reversal';
 import { getDecision, listDecisions } from '../db/decisions';
 import { getDeal, pendingDeals } from '../db/deals';
 import { getSummit } from '../db/summits';
-import { whyForItem } from './service';
+import { whyForItem, isAccountId } from './service';
 
 /**
  * Rovo "Summit Chair" actions. Read-only except startSummit, which only queues a summit.
@@ -32,7 +32,7 @@ const ISSUE = /^[A-Z][A-Z0-9_]*-\d+$/;
 function cite(d: RovoDeps, dec: Decision): string {
   const ev = d.withUrls(dec).evidence.map((e) => (e.url ? `[${e.title ?? e.key}](${e.url})` : e.title ?? e.key));
   const when = dec.decidedAt ? `, ${dec.decidedAt.slice(0, 10)}` : '';
-  const by = dec.decidedBy ? ` by ${dec.decidedBy}` : '';
+  const by = dec.decidedBy && !isAccountId(dec.decidedBy) ? ` by ${dec.decidedBy}` : '';
   return `**${dec.title}** (decided${by}${when}): ${dec.statement}${dec.rationale ? ` Why: ${dec.rationale}` : ''}${ev.length ? ` Evidence: ${ev.join(', ')}` : ''}`;
 }
 

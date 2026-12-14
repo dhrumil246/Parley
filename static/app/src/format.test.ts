@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { opDiff, slipLine, speakerSlot, pct, change, opKeys } from './format';
+import { opDiff, slipLine, speakerSlot, pct, change, opKeys, uniqueRefs } from './format';
 
 describe('format', () => {
   it('renders descope as a removal and reassign with the team name', () => {
@@ -20,5 +20,9 @@ describe('format', () => {
     expect(change({ kind: 'addLink', fromKey: 'CORE-1', toKey: 'PAY-1', linkType: 'Blocks', rationale: '' })).toEqual({ sign: '+', key: 'CORE-1', text: 'blocks PAY-1' });
     expect(change({ kind: 'createIssue', projectKey: 'CORE', summary: 'Rate limiter', rationale: '' })).toEqual({ sign: '+', key: 'CORE', text: 'New issue: Rate limiter', isNew: true });
     expect(opKeys({ kind: 'addLink', fromKey: 'CORE-1', toKey: 'PAY-1', linkType: 'Blocks', rationale: '' })).toEqual(['CORE-1', 'PAY-1']);
+  });
+  it('drops repeated citations, keeping the first', () => {
+    const r = (key: string, type = 'jira-issue') => ({ type, key });
+    expect(uniqueRefs([r('CORE-1'), r('PAY-1'), r('CORE-1'), r('CORE-1', 'decision')])).toEqual([r('CORE-1'), r('PAY-1'), r('CORE-1', 'decision')]);
   });
 });

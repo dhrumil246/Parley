@@ -86,7 +86,7 @@ def('listDecisions', async ({ context }) => {
   const v = await userView(sql, (await rememberSite(context)).siteUrl);
   const out = [];
   for (const d of await listDecisions(sql)) if (await v.canSee(d)) out.push(v.withUrls(d));
-  return out;
+  return v.named(out);
 });
 def('whyForItem', async ({ payload, context }) => {
   const key = String(context.extension?.issue?.key ?? payload?.key ?? '');
@@ -105,8 +105,9 @@ def('whyForItem', async ({ payload, context }) => {
   });
   const relatedIds = new Set(graph.related.flatMap((r) => r.decisionIds));
   console.info(`parley graph ${key}: ${graph.status} related=${graph.related.length} decisions=${relatedIds.size} people=${Object.keys(graph.people).length}`);
-  return { key, decisions: w.decisions.map(v.withUrls), reversals: w.reversals.map((r) => ({ ...r, decision: v.withUrls(r.decision) })),
-    graph: { ...graph, decisions: decisions.filter((d) => relatedIds.has(d.id)).map(v.withUrls) } };
+  const revDecisions = await v.named(w.reversals.map((r) => v.withUrls(r.decision)));
+  return { key, decisions: await v.named(w.decisions.map(v.withUrls)), reversals: w.reversals.map((r, i) => ({ ...r, decision: revDecisions[i] })),
+    graph: { ...graph, decisions: await v.named(decisions.filter((d) => relatedIds.has(d.id)).map(v.withUrls)) } };
 });
 /** Acting on a reversal needs edit rights on the flagged issue and sight of the decision it reverses. */
 async function ownReversal(sql: Awaited<ReturnType<typeof db>>, id: string, context: any) {

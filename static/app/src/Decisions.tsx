@@ -28,7 +28,7 @@ export function DecisionEntry({ d, compact = false, people }: { d: Decision; com
         <dt>Why</dt><dd>{d.rationale}</dd>
         {d.alternativesRejected.length > 0 && <><dt>Ruled out</dt><dd><ul>{d.alternativesRejected.map((a, i) => <li key={i}>{a}</li>)}</ul></dd></>}
         {d.affectedKeys.length > 0 && <><dt>Affects</dt><dd className="keys">{d.affectedKeys.map((k) => <IssueKey key={k} k={k} />)}</dd></>}
-        <dt>Source</dt><dd><Cite r={d.sourceRef} /></dd>
+        <dt>Source</dt><dd>{d.sourceRef.type === 'decision' ? 'A summit deal approved in Parley' : <Cite r={d.sourceRef} />}</dd>
         {people && people.length > 0 && <><dt>People</dt><dd>{people.map((p) => `${p.name}${p.role === 'owner' ? ' (owner)' : ''}`).join(', ')}</dd></>}
         {d.evidence.length > 0 && <><dt>Evidence</dt><dd><Cites refs={d.evidence} /></dd></>}
       </dl>

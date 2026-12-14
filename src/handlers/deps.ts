@@ -1,3 +1,4 @@
+import { withDeciderNames } from './service';
 import { randomUUID } from 'node:crypto';
 import { forgeSql, forgeMigrate, type Sql } from '../platform/sql';
 import { forgeKv } from '../platform/kvs';
@@ -53,5 +54,8 @@ export async function userView(sql: Sql, siteUrl: string) {
   const r = await citationResolver(sql, jiraAsUser(), confluenceAsUser(), siteUrl);
   const canSee = makeCanSee(r);
   const withUrls = (d: Decision): Decision => ({ ...d, evidence: d.evidence.map((e) => ({ ...e, url: r.urlFor(e) })) });
-  return { canSee, withUrls, resolver: r };
+  const userName = async (accountId: string) =>
+    ((await jiraAsUser().get<any>(`/rest/api/3/user?accountId=${encodeURIComponent(accountId)}`)) as any)?.displayName ?? null;
+  const named = <T extends Decision>(ds: T[]) => withDeciderNames(ds, userName);
+  return { canSee, withUrls, resolver: r, named };
 }

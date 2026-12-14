@@ -124,3 +124,12 @@ export async function scanStep(s: ScanState, deps: PipelineDeps & { kv: Kv; queu
   if (next.phase !== 'done') await deps.queue.push('history-scan', next);
   return next;
 }
+
+/** Atlassian account ids look like "712020:uuid" or 24 hex chars; people should see names. Unknown ids show as no one rather than an id. */
+const ACCOUNT_ID = /^(\d+:[0-9a-f-]{36}|[0-9a-f]{24})$/i;
+export const isAccountId = (s: string | null) => !!s && ACCOUNT_ID.test(s);
+export async function withDeciderNames<T extends Pick<Decision, 'decidedBy'>>(ds: T[], name: (accountId: string) => Promise<string | null>): Promise<T[]> {
+  const cache = new Map<string, Promise<string | null>>();
+  const look = (id: string) => { if (!cache.has(id)) cache.set(id, name(id).catch(() => null)); return cache.get(id)!; };
+  return Promise.all(ds.map(async (d) => (d.decidedBy && ACCOUNT_ID.test(d.decidedBy) ? { ...d, decidedBy: await look(d.decidedBy) } : d)));
+}

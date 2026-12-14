@@ -45,3 +45,6 @@ export function change(o: Op, teamName: (id: string) => string = (x) => x): { si
 }
 export const opKeys = (o: Op): string[] =>
   o.kind === 'addLink' ? [o.fromKey, o.toKey] : o.kind === 'createIssue' ? [] : [o.issueKey];
+
+export const uniqueRefs = <T extends { type: string; key: string }>(refs: T[]): T[] =>
+  refs.filter((r, i) => refs.findIndex((x) => x.type === r.type && x.key === r.key) === i);

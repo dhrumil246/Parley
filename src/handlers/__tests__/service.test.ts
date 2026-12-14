@@ -140,3 +140,17 @@ describe('editCheck', () => {
     expect(asked).toEqual(['/rest/api/3/mypermissions?projectKey=CORE&permissions=CREATE_ISSUES', '/rest/api/3/mypermissions?issueKey=PAY-1&permissions=EDIT_ISSUES']);
   });
 });
+
+import { withDeciderNames } from '../service';
+describe('withDeciderNames', () => {
+  it('shows account ids as display names, once per id, and leaves names alone', async () => {
+    const calls: string[] = [];
+    const base = { decidedBy: '712020:0721d514-669c-4b99-a453-4ed2d499d994' } as Decision;
+    const out = await withDeciderNames([base, { ...base }, { ...base, decidedBy: 'Priya' }, { ...base, decidedBy: null }],
+      async (id) => { calls.push(id); return 'Dhrumil Amin'; });
+    expect(out.map((d) => d.decidedBy)).toEqual(['Dhrumil Amin', 'Dhrumil Amin', 'Priya', null]);
+    expect(calls).toHaveLength(1);
+    const unknown = await withDeciderNames([base], async () => null);
+    expect(unknown[0].decidedBy).toBeNull();
+  });
+});

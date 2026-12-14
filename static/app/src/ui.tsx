@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
+import { uniqueRefs } from './format';
 
 export type Ref = { type: string; key: string; url?: string; title?: string };
 export type Team = { id: string; name: string; projectKey: string; capacityPerWeek: number };
@@ -23,7 +24,7 @@ export const Cite = ({ r }: { r: Ref }) => {
   const body = <><span className="cite-kind">{KIND[r.type] ?? r.type}</span>{label(r)}</>;
   return url ? <a className="cite" href={url} target="_blank" rel="noreferrer">{body}</a> : <span className="cite">{body}</span>;
 };
-export const Cites = ({ refs }: { refs: Ref[] }) => refs.length ? <span className="cites">{refs.map((r) => <Cite key={r.type + r.key} r={r} />)}</span> : null;
+export const Cites = ({ refs }: { refs: Ref[] }) => refs.length ? <span className="cites">{uniqueRefs(refs).map((r) => <Cite key={r.type + r.key} r={r} />)}</span> : null;
 
 export type Tone = 'neutral' | 'info' | 'attention' | 'success' | 'danger';
 export const Pill = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`pill t-${tone}`}>{children}</span>;
