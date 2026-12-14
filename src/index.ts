@@ -22,6 +22,8 @@ import { db, appDeps, rememberSite, userView, newId, today, site } from './handl
 import { rovoStartSummit, rovoExplainDeal, rovoWhyIsThis, rovoListDecisions, rovoCheckReversal, type RovoDeps } from './handlers/rovo';
 import { adfToText } from './core/decisions/reconstruct';
 import { nightlyTick, localClock } from './handlers/scheduled';
+import { graphContext } from './handlers/graphContext';
+import { twgRelated, twgPeople } from './platform/teamworkGraph';
 
 const resolver = new Resolver();
 type Req = { payload: any; context: any };
@@ -93,7 +95,18 @@ def('whyForItem', async ({ payload, context }) => {
   const v = await userView(sql, (await rememberSite(context)).siteUrl);
   if (!(await v.resolver.exists({ type: 'jira-issue', key }).catch(() => false))) return { key, decisions: [], reversals: [] };
   const w = await whyForItem(key, { sql, canSee: v.canSee });
-  return { key, decisions: w.decisions.map(v.withUrls), reversals: w.reversals.map((r) => ({ ...r, decision: v.withUrls(r.decision) })) };
+  const issueId = String(context.extension?.issue?.key === key && context.extension?.issue?.id
+    ? context.extension.issue.id : (await jiraAsUser().get<any>(`/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary`)).id);
+  const decisions = await listDecisions(sql, { status: 'active' });
+  const graph = await graphContext(key, {
+    related: (kind) => twgRelated(String(context.cloudId), issueId, kind),
+    decisions: async () => decisions, canSee: v.canSee,
+    people: (pageId) => twgPeople(String(context.cloudId), pageId),
+  });
+  const relatedIds = new Set(graph.related.flatMap((r) => r.decisionIds));
+  console.info(`parley graph ${key}: ${graph.status} related=${graph.related.length} decisions=${relatedIds.size} people=${Object.keys(graph.people).length}`);
+  return { key, decisions: w.decisions.map(v.withUrls), reversals: w.reversals.map((r) => ({ ...r, decision: v.withUrls(r.decision) })),
+    graph: { ...graph, decisions: decisions.filter((d) => relatedIds.has(d.id)).map(v.withUrls) } };
 });
 /** Acting on a reversal needs edit rights on the flagged issue and sight of the decision it reverses. */
 async function ownReversal(sql: Awaited<ReturnType<typeof db>>, id: string, context: any) {

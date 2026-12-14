@@ -13,7 +13,8 @@ const STATUS: Record<string, [string, 'success' | 'neutral' | 'attention']> = {
 };
 
 /** The full record: what, why, what was ruled out, who and when, where it came from. */
-export function DecisionEntry({ d, compact = false }: { d: Decision; compact?: boolean }) {
+export type Person = { name: string; role: 'owner' | 'contributor' };
+export function DecisionEntry({ d, compact = false, people }: { d: Decision; compact?: boolean; people?: Person[] }) {
   const [label, tone] = STATUS[d.status] ?? [d.status, 'neutral'];
   return (
     <article className={`decision ${compact ? 'compact' : ''}`}>
@@ -28,6 +29,7 @@ export function DecisionEntry({ d, compact = false }: { d: Decision; compact?: b
         {d.alternativesRejected.length > 0 && <><dt>Ruled out</dt><dd><ul>{d.alternativesRejected.map((a, i) => <li key={i}>{a}</li>)}</ul></dd></>}
         {d.affectedKeys.length > 0 && <><dt>Affects</dt><dd className="keys">{d.affectedKeys.map((k) => <IssueKey key={k} k={k} />)}</dd></>}
         <dt>Source</dt><dd><Cite r={d.sourceRef} /></dd>
+        {people && people.length > 0 && <><dt>People</dt><dd>{people.map((p) => `${p.name}${p.role === 'owner' ? ' (owner)' : ''}`).join(', ')}</dd></>}
         {d.evidence.length > 0 && <><dt>Evidence</dt><dd><Cites refs={d.evidence} /></dd></>}
       </dl>
     </article>

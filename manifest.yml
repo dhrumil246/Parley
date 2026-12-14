@@ -172,3 +172,6 @@ permissions:
     - read:confluence-content.summary
     - read:page:confluence
     - read:space:confluence
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
