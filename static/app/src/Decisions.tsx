@@ -1,29 +1,35 @@
 import { useEffect, useState } from 'react';
 import { call } from './api';
-import { Cites, Empty, ErrorNote, type Ref } from './ui';
+import { Cite, Cites, Empty, ErrorNote, IssueKey, Pill, type Ref } from './ui';
 
 export type Decision = {
   id: string; title: string; statement: string; rationale: string; decidedBy: string | null; decidedAt: string; status: string;
   sourceRef: Ref; confidence: number; alternativesRejected: string[]; affectedKeys: string[]; evidence: Ref[];
 };
 
-const decidedLine = (d: Decision) => {
-  const when = /^\d{4}-\d{2}-\d{2}/.test(d.decidedAt ?? '') ? ` ${d.decidedAt.slice(0, 10)}` : '';
-  const who = d.decidedBy ? ` by ${d.decidedBy}` : '';
-  const status = d.status !== 'active' ? ` Now ${d.status}.` : '';
-  return when || who ? `Decided${when}${who}.${status}` : `Date and owner not recorded.${status}`;
+const date = (d: Decision) => (/^\d{4}-\d{2}-\d{2}/.test(d.decidedAt ?? '') ? d.decidedAt.slice(0, 10) : null);
+const STATUS: Record<string, [string, 'success' | 'neutral' | 'attention']> = {
+  active: ['Active', 'success'], superseded: ['Superseded', 'neutral'], reversed: ['Reversed', 'attention'],
 };
 
-export function DecisionEntry({ d }: { d: Decision }) {
+/** The full record: what, why, what was ruled out, who and when, where it came from. */
+export function DecisionEntry({ d, compact = false }: { d: Decision; compact?: boolean }) {
+  const [label, tone] = STATUS[d.status] ?? [d.status, 'neutral'];
   return (
-    <article className={`decision d-${d.status}`}>
-      <h3>{d.title}</h3>
+    <article className={`decision ${compact ? 'compact' : ''}`}>
+      <header>
+        {compact ? <h3>{d.title}</h3> : <h1>{d.title}</h1>}
+        <p className="meta"><Pill tone={tone}>{label}</Pill>
+          <span>{[date(d) ? `Decided ${date(d)}` : 'Date not recorded', d.decidedBy && `by ${d.decidedBy}`].filter(Boolean).join(' ')}</span></p>
+      </header>
       <p className="statement">{d.statement}</p>
-      <p><b>Why:</b> {d.rationale}</p>
-      {d.alternativesRejected.length > 0 && <div className="ruled-out"><b>Ruled out</b>
-        <ul>{d.alternativesRejected.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}
-      <p className="meta">{decidedLine(d)}</p>
-      <Cites refs={d.evidence} />
+      <dl className="facts">
+        <dt>Why</dt><dd>{d.rationale}</dd>
+        {d.alternativesRejected.length > 0 && <><dt>Ruled out</dt><dd><ul>{d.alternativesRejected.map((a, i) => <li key={i}>{a}</li>)}</ul></dd></>}
+        {d.affectedKeys.length > 0 && <><dt>Affects</dt><dd className="keys">{d.affectedKeys.map((k) => <IssueKey key={k} k={k} />)}</dd></>}
+        <dt>Source</dt><dd><Cite r={d.sourceRef} /></dd>
+        {d.evidence.length > 0 && <><dt>Evidence</dt><dd><Cites refs={d.evidence} /></dd></>}
+      </dl>
     </article>
   );
 }
@@ -31,29 +37,66 @@ export function DecisionEntry({ d }: { d: Decision }) {
 export function Decisions() {
   const [list, setList] = useState<Decision[] | null>(null);
   const [q, setQ] = useState('');
+  const [all, setAll] = useState(false);
+  const [sel, setSel] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [scan, setScan] = useState<{ id: string; phase?: string; processed?: number; found?: number } | null>(null);
-  useEffect(() => { call<Decision[]>('listDecisions').then(setList, setError); }, []);
+  const load = () => call<Decision[]>('listDecisions').then(setList, setError);
+  useEffect(() => { load(); }, []);
   useEffect(() => {
-    if (!scan || scan.phase === 'done') return;
+    if (!scan) return;
+    if (scan.phase === 'done') { load(); return; }
     const t = setInterval(() => call<typeof scan>('scanStatus', { id: scan.id }).then((s) => s && setScan(s)), 3000);
     return () => clearInterval(t);
-  }, [scan]);
-  const startScan = () => call<{ id: string }>('startHistoryScan').then((r) => setScan({ id: r.id, phase: 'issues' }), setError);
+  }, [scan?.phase, scan?.id]);
+  const startScan = () => { setError(null); call<{ id: string }>('startHistoryScan').then((r) => setScan({ id: r.id, phase: 'issues' }), setError); };
 
-  const shown = (list ?? []).filter((d) => !q || `${d.title} ${d.statement} ${d.affectedKeys.join(' ')}`.toLowerCase().includes(q.toLowerCase()));
+  const words = q.trim().toLowerCase();
+  const shown = (list ?? [])
+    .filter((d) => all || d.status === 'active')
+    .filter((d) => !words || `${d.title} ${d.statement} ${d.rationale} ${d.affectedKeys.join(' ')}`.toLowerCase().includes(words))
+    .sort((a, b) => (b.decidedAt ?? '').localeCompare(a.decidedAt ?? ''));
+  const current = shown.find((d) => d.id === sel) ?? shown[0];
+  const scanning = !!scan && scan.phase !== 'done';
+
   return (
-    <div className="decisions">
-      <div className="bar">
-        <input type="search" placeholder="Filter by words or issue key" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter decisions" />
-        <button onClick={startScan} disabled={!!scan && scan.phase !== 'done'}>Scan the last 90 days</button>
-      </div>
-      {scan && <p className="muted">{scan.phase === 'done' ? `Scan finished: ${scan.found ?? 0} decisions found in ${scan.processed ?? 0} items.` : `Scanning… ${scan.processed ?? 0} items read.`}</p>}
-      <ErrorNote error={error} />
-      {list && !list.length && <Empty title="No recorded decisions yet">
-        <p>Parley records a decision when an issue or page in an enabled project says one was made. Scan recent history to start with what your teams already decided.</p>
-      </Empty>}
-      {shown.map((d) => <DecisionEntry key={d.id} d={d} />)}
+    <div className="split">
+      <aside className="list-pane" aria-label="Decisions">
+        <div className="pane-head">
+          <h2>Decisions <span className="count">{shown.length}</span></h2>
+          <button onClick={startScan} disabled={scanning} title="Admins only. Reads the last 90 days of enabled projects and spaces.">
+            {scanning ? `Scanning… ${scan?.processed ?? 0}` : 'Scan history'}</button>
+        </div>
+        <div className="filters">
+          <input type="search" placeholder="Search text or issue key" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search decisions" />
+          <div className="seg" role="group" aria-label="Status">
+            <button aria-pressed={!all} onClick={() => setAll(false)}>Active</button>
+            <button aria-pressed={all} onClick={() => setAll(true)}>All</button>
+          </div>
+        </div>
+        {scan?.phase === 'done' && <p className="muted pad">Scan finished: {scan.found ?? 0} new decisions in {scan.processed ?? 0} items.</p>}
+        <ErrorNote error={error} />
+        <ul className="rows">
+          {shown.map((d) => (
+            <li key={d.id}>
+              <button className={`row ${current?.id === d.id ? 'on' : ''}`} onClick={() => setSel(d.id)} aria-current={current?.id === d.id}>
+                <span className="row-title">{d.title}</span>
+                <span className="row-meta">{d.status !== 'active' && <Pill tone="neutral">{STATUS[d.status]?.[0] ?? d.status}</Pill>}
+                  <span>{date(d) ?? 'undated'}</span><span>{d.sourceRef.type === 'confluence-page' ? 'Page' : 'Issue'}</span>
+                  {d.affectedKeys.length > 0 && <span>{d.affectedKeys.length} issue{d.affectedKeys.length > 1 ? 's' : ''}</span>}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {list && list.length > 0 && !shown.length && <p className="muted pad">No decisions match. {!all && 'Try All to include superseded ones.'}</p>}
+      </aside>
+      <section className="detail-pane">
+        {list && !list.length && <Empty title="No decisions recorded yet">
+          <p>Parley records a decision when an issue or Confluence page in a watched project says one was made. Scan history to pick up what your teams already decided.</p>
+        </Empty>}
+        {!list && !error && <div className="skeleton" aria-label="Loading decisions"><i /><i /><i /></div>}
+        {current && <DecisionEntry d={current} />}
+      </section>
     </div>
   );
 }

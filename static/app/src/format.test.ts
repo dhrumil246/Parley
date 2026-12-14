@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { opDiff, slipLine, speakerSlot, pct } from './format';
+import { opDiff, slipLine, speakerSlot, pct, change, opKeys } from './format';
 
 describe('format', () => {
   it('renders descope as a removal and reassign with the team name', () => {
@@ -14,5 +14,11 @@ describe('format', () => {
     expect(speakerSlot('plat', ['pay', 'plat'])).toBe(2);
     expect(speakerSlot('chair', ['pay', 'plat'])).toBeNull();
     expect(pct(0.856)).toBe('86%');
+  });
+  it('splits a change into the issue it touches and what happens to it', () => {
+    expect(change({ kind: 'changeDueDate', issueKey: 'PAY-12', dueDate: '2027-01-26', rationale: '' })).toEqual({ sign: '+', key: 'PAY-12', text: 'Due date set to 2027-01-26' });
+    expect(change({ kind: 'addLink', fromKey: 'CORE-1', toKey: 'PAY-1', linkType: 'Blocks', rationale: '' })).toEqual({ sign: '+', key: 'CORE-1', text: 'blocks PAY-1' });
+    expect(change({ kind: 'createIssue', projectKey: 'CORE', summary: 'Rate limiter', rationale: '' })).toEqual({ sign: '+', key: 'CORE', text: 'New issue: Rate limiter', isNew: true });
+    expect(opKeys({ kind: 'addLink', fromKey: 'CORE-1', toKey: 'PAY-1', linkType: 'Blocks', rationale: '' })).toEqual(['CORE-1', 'PAY-1']);
   });
 });

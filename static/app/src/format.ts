@@ -31,3 +31,17 @@ export function speakerSlot(speaker: string, teamIds: string[]): number | null {
   const i = teamIds.indexOf(speaker);
   return i < 0 ? null : (i % 8) + 1;
 }
+
+/** A change as the issue it touches (or the project a new issue lands in) and what happens to it. */
+export function change(o: Op, teamName: (id: string) => string = (x) => x): { sign: '-' | '+'; key: string; text: string; isNew?: true } {
+  switch (o.kind) {
+    case 'reassign': return { sign: '+', key: o.issueKey, text: `Moved to ${teamName(o.toTeamId)}` };
+    case 'changeDueDate': return { sign: '+', key: o.issueKey, text: `Due date set to ${o.dueDate}` };
+    case 'moveSprint': return { sign: '+', key: o.issueKey, text: `Moved to sprint ${o.sprintId}` };
+    case 'descope': return { sign: '-', key: o.issueKey, text: 'Descoped from this release' };
+    case 'addLink': return { sign: '+', key: o.fromKey, text: `${o.linkType.toLowerCase()} ${o.toKey}` };
+    case 'createIssue': return { sign: '+', key: o.projectKey, text: `New issue: ${o.summary}`, isNew: true };
+  }
+}
+export const opKeys = (o: Op): string[] =>
+  o.kind === 'addLink' ? [o.fromKey, o.toKey] : o.kind === 'createIssue' ? [] : [o.issueKey];

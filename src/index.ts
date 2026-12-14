@@ -58,7 +58,13 @@ def('listProjects', async () => ((await jiraAsUser().get<any>('/rest/api/3/proje
   .map((p: any) => ({ key: p.key, name: p.name })));
 
 def('startSummit', gated(async () => startSummit({ sql: await db(), queue: forgeQueues, work: userWork, today: today(), trigger: 'manual' })));
-def('listSummits', gated(async () => listSummits(await db(), 20)));
+def('listSummits', gated(async () => {
+  const sql = await db();
+  return Promise.all((await listSummits(sql, 20)).map(async (s) => {
+    const d = await dealForSummit(sql, s.id);
+    return { ...s, dealStatus: d?.status ?? null, changes: d?.operations.length ?? 0 };
+  }));
+}));
 def('getSummit', gated(async ({ payload }) => {
   const sql = await db();
   const summit = await getSummit(sql, String(payload.id));

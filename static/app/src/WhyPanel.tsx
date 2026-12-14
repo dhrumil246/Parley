@@ -16,8 +16,9 @@ export function WhyPanel() {
   return (
     <div className="why">
       {w.reversals.map((r) => <ReversalBanner key={r.id} r={r} onDone={load} />)}
-      {w.decisions.map((d) => <DecisionEntry key={d.id} d={d} />)}
-      {!w.reversals.length && !w.decisions.length && <p className="muted">No recorded decisions for this item yet. An admin can scan recent history from the Parley page.</p>}
+      {w.decisions.length > 0 && <h2 className="why-head">{w.decisions.length === 1 ? 'Decision behind this issue' : `${w.decisions.length} decisions behind this issue`}</h2>}
+      {w.decisions.map((d) => <DecisionEntry key={d.id} d={d} compact />)}
+      {!w.reversals.length && !w.decisions.length && <p className="muted">No recorded decision shapes this issue. Decisions show up here when an issue or page in a watched project records one.</p>}
     </div>
   );
 }
@@ -29,9 +30,9 @@ function ReversalBanner({ r, onDone }: { r: Reversal; onDone: () => void }) {
   const act = (name: string, extra = {}) => call(name, { reversalId: r.id, ...extra }).then(onDone, setError);
   return (
     <section className="reversal" role="alert">
-      <h3>This may reverse a past decision</h3>
+      <h2><span aria-hidden>!</span> This issue may reverse “{r.decision.title}”</h2>
       <p>{r.explanation}</p>
-      <DecisionEntry d={r.decision} />
+      <details><summary>The decision</summary><DecisionEntry d={r.decision} compact /></details>
       {mode === 'idle' ? (
         <footer>
           <button className="primary" onClick={() => act('reconsider')}>Reconsider this issue</button>
