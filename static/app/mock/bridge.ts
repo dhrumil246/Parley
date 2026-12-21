@@ -24,6 +24,15 @@ const data: Record<string, unknown> = {
   budgetStatus: { cap: 400000, remaining: 312400, killSwitch: false },
   listProjects: [{ key: 'PAY', name: 'Payments' }, { key: 'PLAT', name: 'Platform' }, { key: 'APP', name: 'Mobile' }, { key: 'OPS', name: 'Operations' }],
 };
-export const invoke = async (name: string) => data[name] ?? { status: 'applied' };
+export const invoke = async (name: string, payload?: Record<string, any>) => {
+  if (name === 'whatIfForecast') {
+    // Preview only: a plausible improvement so the sliders move the bars.
+    const before = fc([0.91, 0.74, 0.2], 1.85);
+    const lift = Math.min(0.9, Math.abs(payload?.dueWeeks ?? 0) / 4 + (payload?.deScope ?? 0) / 10 + (payload?.paceFactor > 1 ? payload.paceFactor - 1 : 0) + (payload?.ignoreBlockers ? 0.4 : 0));
+    const p = [Math.max(0.04, 0.91 * (1 - lift)), 0.74, 0.2];
+    return { before, after: fc(p, p.reduce((s, x) => s + x, 0)) };
+  }
+  return data[name] ?? { status: 'applied' };
+};
 export const realtime = { subscribeGlobal: async () => ({ unsubscribe() {} }) };
 export const view = { theme: { enable: async () => {} }, getContext: async () => ({ siteUrl: 'https://example.atlassian.net', moduleKey: new URLSearchParams(location.search).get('m') ?? 'parley-app' }) };

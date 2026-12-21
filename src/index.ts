@@ -23,6 +23,7 @@ import { rovoStartSummit, rovoExplainDeal, rovoWhyIsThis, rovoListDecisions, rov
 import { adfToText } from './core/decisions/reconstruct';
 import { nightlyTick, localClock } from './handlers/scheduled';
 import { graphContext } from './handlers/graphContext';
+import { applyWhatIf } from './core/forecast/whatif';
 import { twgRelated, twgPeople } from './platform/teamworkGraph';
 
 const resolver = new Resolver();
@@ -133,6 +134,18 @@ def('reconsider', async ({ payload, context }) => {
 def('getForecast', gated(async () => {
   const w = await userWork();
   return { ...forecastWork(w, today()), buckets: w.buckets, teams: w.teams, estimated: w.estimated };
+}));
+def('whatIfForecast', gated(async ({ payload }) => {
+  const w = await userWork();
+  const day = today();
+  const mod = {
+    epicId: String(payload?.epicId ?? ''),
+    dueWeeks: Number(payload?.dueWeeks) || 0,
+    deScope: Number(payload?.deScope) || 0,
+    paceFactor: Number(payload?.paceFactor) || 1,
+    ignoreBlockers: payload?.ignoreBlockers === true,
+  };
+  return { before: forecastWork(w, day).forecast, after: forecastWork(applyWhatIf(w, mod), day).forecast };
 }));
 def('startHistoryScan', async () => {
   if (!(await isAdmin())) throw new Error('Only Jira admins can start a history scan.');

@@ -266,3 +266,31 @@ a.cite:hover { background: var(--neutral-hover); text-decoration: none; }
 .related .rel-summary { margin-left: 8px; color: var(--subtle); }
 .related .decision.compact { margin: 6px 0 0 72px; padding: 8px 12px; border-radius: 6px; background: var(--surface-2); }
 .graph-note { margin-top: 12px; }
+
+/* Forecast: what-if and backtest */
+.whatif { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; background: var(--surface-2); }
+.whatif-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.whatif-head .muted { font-size: 12px; }
+.whatif-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 16px; align-items: end; }
+.whatif-controls label { margin: 0; }
+.whatif-controls select { display: block; margin-top: 4px; }
+.whatif-controls input[type="range"] { display: block; clear: both; width: 100%; height: 24px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+.whatif-controls .whatif-check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text); height: 32px; }
+.whatif-controls .whatif-check input { width: 16px; height: 16px; margin: 0; }
+.whatif-val { float: right; font-weight: 600; color: var(--text); }
+.whatif-result { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 500; }
+.whatif-result .sep { margin: 0 8px; color: var(--subtlest); }
+.whatif .good { color: var(--ok); font-weight: 650; }
+.whatif .bad { color: var(--bad); font-weight: 650; }
+.whatif .hint { margin-top: 6px; }
+.whatif .error { margin: 6px 0 0; }
+.whatif-controls button { justify-self: start; }
+
+.backtest { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.backtest > .muted { font-size: 12px; margin: 4px 0 12px; }
+.backtest-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 8px; }
+.backtest-stats div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+.backtest-stats dt { font-size: 12px; color: var(--subtle); }
+.backtest-stats dd { font-size: 18px; font-weight: 650; margin-top: 2px; }
+.backtest-table { margin-top: 12px; max-width: 420px; }
+.backtest-table td, .backtest-table th { padding: 4px 8px; }
