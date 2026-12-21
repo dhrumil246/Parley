@@ -88,6 +88,6 @@ const api: SeedApi = {
 const plan = seedPlan(new Date().toISOString().slice(0, 10));
 runSeed(plan, api).then(() => {
   console.log(`\nSeeded ${site}.
-Next, in Jira: Apps → Parley → Settings, click "Use the demo teams", then Save settings.
-Then on the Decisions tab, click "Scan the last 90 days" to record ADR-007.`);
+Next, in Jira: Apps → Parley → Settings, click "Fill in the demo teams", then Save settings.
+Then on the Decisions tab, click "Scan history" to record ADR-007.`);
 }, (e) => { console.error(`\nSeed stopped: ${e.message}`); process.exit(1); });
