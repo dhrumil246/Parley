@@ -1,0 +1,373 @@
+{
+  "scenes": [
+    {
+      "id": "s01",
+      "name": "The problem",
+      "start": 0,
+      "dur": 29.214
+    },
+    {
+      "id": "s02",
+      "name": "Reversal caught",
+      "start": 29.214,
+      "dur": 23.696
+    },
+    {
+      "id": "s03",
+      "name": "Teamwork Graph",
+      "start": 52.91,
+      "dur": 19.272
+    },
+    {
+      "id": "s04",
+      "name": "The Summit",
+      "start": 72.182,
+      "dur": 36.061
+    },
+    {
+      "id": "s05",
+      "name": "Review the deal",
+      "start": 108.243,
+      "dur": 21.395
+    },
+    {
+      "id": "s06",
+      "name": "Approve and apply",
+      "start": 129.638,
+      "dur": 15.755
+    },
+    {
+      "id": "s07",
+      "name": "Summit Chair in Rovo",
+      "start": 145.393,
+      "dur": 21.756
+    },
+    {
+      "id": "s08",
+      "name": "What if and backtest",
+      "start": 167.149,
+      "dur": 39.846
+    },
+    {
+      "id": "s09",
+      "name": "Close",
+      "start": 206.995,
+      "dur": 15.998
+    }
+  ],
+  "chunks": {
+    "s01-1": {
+      "global": 2.8,
+      "dur": 2.325,
+      "text": "Every system of record knows what happened.",
+      "scene": "s01"
+    },
+    "s01-2": {
+      "global": 5.425,
+      "dur": 1.579,
+      "text": "Almost none remember why.",
+      "scene": "s01"
+    },
+    "s01-3": {
+      "global": 7.304,
+      "dur": 4.501,
+      "text": "A team removes Redis after an outage, writes the ADR, ships the fix —",
+      "scene": "s01"
+    },
+    "s01-4": {
+      "global": 12.905,
+      "dur": 3.179,
+      "text": "and six months later, someone reopens the same idea.",
+      "scene": "s01"
+    },
+    "s01-5": {
+      "global": 17.184,
+      "dur": 4.032,
+      "text": "Parley is a Jira app that remembers why a team decided something,",
+      "scene": "s01"
+    },
+    "s01-6": {
+      "global": 21.516,
+      "dur": 3.243,
+      "text": "has AI delegates negotiate cross-team conflicts,",
+      "scene": "s01"
+    },
+    "s01-7": {
+      "global": 25.059,
+      "dur": 2.155,
+      "text": "and forecasts the slip risk of each deal.",
+      "scene": "s01"
+    },
+    "s02-1": {
+      "global": 30.414,
+      "dur": 2.261,
+      "text": "A developer proposes re-adding Redis.",
+      "scene": "s02"
+    },
+    "s02-2": {
+      "global": 32.975,
+      "dur": 4.288,
+      "text": "Parley detects it against the recorded decision, and the issue panel says so —",
+      "scene": "s02"
+    },
+    "s02-3": {
+      "global": 38.163,
+      "dur": 3.52,
+      "text": "with the rationale, the alternatives the team already rejected,",
+      "scene": "s02"
+    },
+    "s02-4": {
+      "global": 41.983,
+      "dur": 1.429,
+      "text": "and links to the evidence.",
+      "scene": "s02"
+    },
+    "s02-5": {
+      "global": 43.712,
+      "dur": 2.517,
+      "text": "Two honest choices: reconsider the issue,",
+      "scene": "s02"
+    },
+    "s02-6": {
+      "global": 46.529,
+      "dur": 4.181,
+      "text": "or override with a reason, which records a linked superseding decision.",
+      "scene": "s02"
+    },
+    "s03-1": {
+      "global": 54.11,
+      "dur": 4.011,
+      "text": "And because context lives in the work around an issue, not just the issue,",
+      "scene": "s03"
+    },
+    "s03-2": {
+      "global": 58.421,
+      "dur": 3.605,
+      "text": "the panel reads Teamwork Graph: the blockers and related work,",
+      "scene": "s03"
+    },
+    "s03-3": {
+      "global": 62.326,
+      "dur": 1.792,
+      "text": "the decisions recorded on them,",
+      "scene": "s03"
+    },
+    "s03-4": {
+      "global": 64.418,
+      "dur": 3.051,
+      "text": "and the people behind the page that recorded the decision —",
+      "scene": "s03"
+    },
+    "s03-5": {
+      "global": 68.369,
+      "dur": 1.813,
+      "text": "scoped to what the viewer can open.",
+      "scene": "s03"
+    },
+    "s04-1": {
+      "global": 73.782,
+      "dur": 1.963,
+      "text": "Now the other half of coordination.",
+      "scene": "s04"
+    },
+    "s04-2": {
+      "global": 76.095,
+      "dur": 4.8,
+      "text": "Teams depend on each other, plans collide, and the fix is usually another meeting.",
+      "scene": "s04"
+    },
+    "s04-3": {
+      "global": 81.745,
+      "dur": 2.048,
+      "text": "A summit gives each team a delegate.",
+      "scene": "s04"
+    },
+    "s04-4": {
+      "global": 84.143,
+      "dur": 3.819,
+      "text": "It finds cross-team conflicts from the forecast and dependency links,",
+      "scene": "s04"
+    },
+    "s04-5": {
+      "global": 89.112,
+      "dur": 4.395,
+      "text": "and the delegates negotiate: positions, a proposal from a neutral Chair,",
+      "scene": "s04"
+    },
+    "s04-6": {
+      "global": 93.857,
+      "dur": 1.6,
+      "text": "counters, until they agree.",
+      "scene": "s04"
+    },
+    "s04-7": {
+      "global": 97.207,
+      "dur": 2.987,
+      "text": "Every claim cites an issue, a page, or a decision —",
+      "scene": "s04"
+    },
+    "s04-8": {
+      "global": 100.544,
+      "dur": 5.099,
+      "text": "and active decisions are hard constraints, so no delegate can quietly reverse one.",
+      "scene": "s04"
+    },
+    "s05-1": {
+      "global": 109.443,
+      "dur": 2.923,
+      "text": "The result is a deal you review like a pull request:",
+      "scene": "s05"
+    },
+    "s05-2": {
+      "global": 112.666,
+      "dur": 3.563,
+      "text": "typed changes to Jira, each with a reason and its evidence.",
+      "scene": "s05"
+    },
+    "s05-3": {
+      "global": 117.129,
+      "dur": 4.139,
+      "text": "Parley checks it before you do — citations resolve, capacity holds,",
+      "scene": "s05"
+    },
+    "s05-4": {
+      "global": 121.568,
+      "dur": 1.941,
+      "text": "recorded decisions are respected —",
+      "scene": "s05"
+    },
+    "s05-5": {
+      "global": 124.409,
+      "dur": 3.029,
+      "text": "and the forecast scores the deal against the status quo.",
+      "scene": "s05"
+    },
+    "s06-1": {
+      "global": 130.838,
+      "dur": 3.243,
+      "text": "Nothing changes in Jira until a person approves it.",
+      "scene": "s06"
+    },
+    "s06-2": {
+      "global": 134.931,
+      "dur": 3.264,
+      "text": "One click applies the changes as you, with your permissions,",
+      "scene": "s06"
+    },
+    "s06-3": {
+      "global": 139.545,
+      "dur": 3.648,
+      "text": "and the deal itself becomes a recorded decision with its evidence.",
+      "scene": "s06"
+    },
+    "s07-1": {
+      "global": 146.593,
+      "dur": 2.24,
+      "text": "The Summit Chair agent is the front door.",
+      "scene": "s07"
+    },
+    "s07-2": {
+      "global": 149.133,
+      "dur": 3.627,
+      "text": "It explains the deal, answers why an issue is the way it is,",
+      "scene": "s07"
+    },
+    "s07-3": {
+      "global": 153.66,
+      "dur": 3.179,
+      "text": "and checks whether a proposed change would reverse a decision —",
+      "scene": "s07"
+    },
+    "s07-4": {
+      "global": 157.139,
+      "dur": 2.389,
+      "text": "using five reusable Rovo actions.",
+      "scene": "s07"
+    },
+    "s07-5": {
+      "global": 159.828,
+      "dur": 2.645,
+      "text": "It is read-only: it never changes Jira,",
+      "scene": "s07"
+    },
+    "s07-6": {
+      "global": 162.773,
+      "dur": 2.176,
+      "text": "and always sends you to Parley to approve.",
+      "scene": "s07"
+    },
+    "s08-1": {
+      "global": 168.549,
+      "dur": 4.032,
+      "text": "The Time Machine is not a magic eight ball, and we don't present it as one.",
+      "scene": "s08"
+    },
+    "s08-2": {
+      "global": 173.431,
+      "dur": 3.776,
+      "text": "Move a lever — push the date, de-scope, add pace, or drop a blocker —",
+      "scene": "s08"
+    },
+    "s08-3": {
+      "global": 178.057,
+      "dur": 2.923,
+      "text": "and the same two thousand futures re-run, live.",
+      "scene": "s08"
+    },
+    "s08-4": {
+      "global": 182.53,
+      "dur": 1.877,
+      "text": "And we show its accuracy honestly:",
+      "scene": "s08"
+    },
+    "s08-5": {
+      "global": 184.757,
+      "dur": 5.077,
+      "text": "on real Apache Kafka history, it called 59.7% of releases,",
+      "scene": "s08"
+    },
+    "s08-6": {
+      "global": 190.684,
+      "dur": 3.029,
+      "text": "still below the base rate, so we don't headline that number.",
+      "scene": "s08"
+    },
+    "s08-7": {
+      "global": 194.063,
+      "dur": 2.432,
+      "text": "What it does reliably is raise an alarm:",
+      "scene": "s08"
+    },
+    "s08-8": {
+      "global": 196.845,
+      "dur": 3.456,
+      "text": "every release it scored at 30% or higher risk slipped.",
+      "scene": "s08"
+    },
+    "s08-9": {
+      "global": 201.651,
+      "dur": 2.944,
+      "text": "That's why it scores deals, not replaces judgment.",
+      "scene": "s08"
+    },
+    "s09-1": {
+      "global": 208.595,
+      "dur": 4.736,
+      "text": "Parley: memory of why, judgment for what's next, and foresight on what it costs.",
+      "scene": "s09"
+    },
+    "s09-2": {
+      "global": 213.681,
+      "dur": 2.859,
+      "text": "One Forge app, running entirely on Atlassian.",
+      "scene": "s09"
+    },
+    "s09-3": {
+      "global": 216.89,
+      "dur": 2.603,
+      "text": "Install link and instructions are on Devpost.",
+      "scene": "s09"
+    }
+  },
+  "total": 222.993
+}

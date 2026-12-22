@@ -1,0 +1,75 @@
+{
+  "voice": "af_heart",
+  "scenes": [
+    { "id": "s01", "name": "The problem", "chunks": [
+      "Every system of record knows what happened.",
+      "Almost none remember why.",
+      "A team removes Redis after an outage, writes the ADR, ships the fix —",
+      "and six months later, someone reopens the same idea.",
+      "Parley is a Jira app that remembers why a team decided something,",
+      "has AI delegates negotiate cross-team conflicts,",
+      "and forecasts the slip risk of each deal."
+    ]},
+    { "id": "s02", "name": "Reversal caught", "chunks": [
+      "A developer proposes re-adding Redis.",
+      "Parley detects it against the recorded decision, and the issue panel says so —",
+      "with the rationale, the alternatives the team already rejected,",
+      "and links to the evidence.",
+      "Two honest choices: reconsider the issue,",
+      "or override with a reason, which records a linked superseding decision."
+    ]},
+    { "id": "s03", "name": "Teamwork Graph", "chunks": [
+      "And because context lives in the work around an issue, not just the issue,",
+      "the panel reads Teamwork Graph: the blockers and related work,",
+      "the decisions recorded on them,",
+      "and the people behind the page that recorded the decision —",
+      "scoped to what the viewer can open."
+    ]},
+    { "id": "s04", "name": "The Summit", "chunks": [
+      "Now the other half of coordination.",
+      "Teams depend on each other, plans collide, and the fix is usually another meeting.",
+      "A summit gives each team a delegate.",
+      "It finds cross-team conflicts from the forecast and dependency links,",
+      "and the delegates negotiate: positions, a proposal from a neutral Chair,",
+      "counters, until they agree.",
+      "Every claim cites an issue, a page, or a decision —",
+      "and active decisions are hard constraints, so no delegate can quietly reverse one."
+    ]},
+    { "id": "s05", "name": "Review the deal", "chunks": [
+      "The result is a deal you review like a pull request:",
+      "typed changes to Jira, each with a reason and its evidence.",
+      "Parley checks it before you do — citations resolve, capacity holds,",
+      "recorded decisions are respected —",
+      "and the forecast scores the deal against the status quo."
+    ]},
+    { "id": "s06", "name": "Approve and apply", "chunks": [
+      "Nothing changes in Jira until a person approves it.",
+      "One click applies the changes as you, with your permissions,",
+      "and the deal itself becomes a recorded decision with its evidence."
+    ]},
+    { "id": "s07", "name": "Summit Chair in Rovo", "chunks": [
+      "The Summit Chair agent is the front door.",
+      "It explains the deal, answers why an issue is the way it is,",
+      "and checks whether a proposed change would reverse a decision —",
+      "using five reusable Rovo actions.",
+      "It is read-only: it never changes Jira,",
+      "and always sends you to Parley to approve."
+    ]},
+    { "id": "s08", "name": "What if and backtest", "chunks": [
+      "The Time Machine is not a magic eight ball, and we don't present it as one.",
+      "Move a lever — push the date, de-scope, add pace, or drop a blocker —",
+      "and the same two thousand futures re-run, live.",
+      "And we show its accuracy honestly:",
+      "on real Apache Kafka history, it called 59.7% of releases,",
+      "still below the base rate, so we don't headline that number.",
+      "What it does reliably is raise an alarm:",
+      "every release it scored at 30% or higher risk slipped.",
+      "That's why it scores deals, not replaces judgment."
+    ]},
+    { "id": "s09", "name": "Close", "chunks": [
+      "Parley: memory of why, judgment for what's next, and foresight on what it costs.",
+      "One Forge app, running entirely on Atlassian.",
+      "Install link and instructions are on Devpost."
+    ]}
+  ]
+}

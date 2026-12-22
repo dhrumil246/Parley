@@ -1,0 +1,2 @@
+Introducing Parley: every system of record knows what happened — Parley remembers why, has one AI delegate per team negotiate the next decision, and waits for your click before Jira changes.
+A Forge app for Jira, with Rovo and Teamwork Graph. Built for Codegeist 2026.

@@ -1,0 +1,138 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s03-wrap { position: absolute; inset: 0; }
+    .kicker { position: absolute; left: 96px; top: 84px; font-size: 20px; font-weight: 700; letter-spacing: 0.16em; color: #9fadbc; }
+    .key { font-family: "JetBrains Mono", monospace; font-weight: 700; color: #85b8ff; }
+    .pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 4px; font-size: 17px; font-weight: 700; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .pill.info { background: #1c2b41; color: #85b8ff; }
+
+    /* Graph column */
+    #s03-graph { position: absolute; left: 96px; top: 150px; width: 860px; height: 740px; }
+    .gnode { position: absolute; background: #1d2125; border: 1px solid #39424a; border-radius: 12px; padding: 16px 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
+    .gnode .lab { font-size: 15px; font-weight: 700; letter-spacing: 0.1em; color: #8c9aab; text-transform: uppercase; }
+    .gnode .ttl { margin-top: 6px; font-size: 24px; font-weight: 650; line-height: 1.25; }
+    .gnode .sub { margin-top: 4px; font-size: 19px; color: #9fadbc; }
+    #g-center { left: 210px; top: 300px; width: 440px; border-color: #3a5a86; background: #1c2b41; }
+    #g-center .ttl { color: #ffffff; }
+    #g-parent { left: 0; top: 80px; width: 360px; }
+    #g-blocker { left: 0; top: 560px; width: 360px; }
+    #g-dec { left: 470px; top: 560px; width: 390px; border-color: #5c4a1d; }
+    #g-people { left: 470px; top: 80px; width: 390px; }
+    #g-people .who { margin-top: 8px; font-size: 22px; font-weight: 600; }
+    #g-people .who span { color: #9fadbc; font-weight: 400; font-size: 19px; }
+    #s03-lines { position: absolute; left: 0; top: 0; width: 860px; height: 740px; pointer-events: none; }
+    #s03-scope { position: absolute; left: 96px; top: 900px; display: flex; align-items: center; gap: 10px; font-size: 21px; color: #9fadbc; }
+    #s03-scope b { color: #dee4ea; font-weight: 600; }
+
+    /* Panel column */
+    .panel { position: absolute; left: 1020px; top: 150px; width: 804px; height: 700px; background: #191e22; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+    .panel-head { display: flex; align-items: center; gap: 12px; padding: 20px 28px 16px; border-bottom: 1px solid #2c3338; }
+    .panel-head img { width: 28px; height: 28px; }
+    .panel-head h2 { font-size: 25px; font-weight: 700; }
+    .panel-head .app { margin-left: auto; font-size: 18px; color: #8c9aab; }
+    .p-body { padding: 20px 28px; }
+    .graph-head { display: flex; align-items: baseline; gap: 12px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+    .graph-head span { font-size: 21px; font-weight: 500; color: #9fadbc; }
+    .rel-row { margin-top: 16px; padding: 14px 16px; background: #1d2125; border: 1px solid #39424a; border-radius: 10px; }
+    .rel-top { display: flex; align-items: center; gap: 12px; }
+    .rel-tag { font-size: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #9fadbc; background: #2c3338; padding: 4px 10px; border-radius: 4px; }
+    .rel-top .key { font-size: 22px; }
+    .rel-top .sum { font-size: 22px; color: #dee4ea; }
+    .dec-inline { margin-top: 12px; padding: 14px 16px; border-left: 4px solid #f5cd47; background: #22272b; border-radius: 6px; }
+    .dec-inline h4 { font-size: 23px; font-weight: 700; letter-spacing: -0.01em; }
+    .dec-inline .meta { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 18px; color: #9fadbc; }
+    .dec-inline .stmt { margin-top: 8px; font-size: 20px; line-height: 1.4; color: #dee4ea; }
+    .dec-inline .people { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 20px; color: #dee4ea; }
+    .dec-inline .people .lab { font-size: 17px; font-weight: 700; color: #9fadbc; }
+    .dec-inline .people b { font-weight: 600; }
+    .dec-inline .people em { font-style: normal; color: #9fadbc; font-weight: 400; }
+    .dec-inline .chips { margin-top: 10px; display: flex; gap: 8px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 7px; font-size: 18px; color: #dee4ea; background: #2c3338; padding: 4px 11px; border-radius: 4px; }
+    .chip .kind { font-size: 14px; color: #9fadbc; }
+    .hint { margin-top: 18px; font-size: 20px; color: #9fadbc; display: flex; align-items: center; gap: 10px; }
+    .hint .dotmark { width: 10px; height: 10px; border-radius: 50%; background: #579dff; display: inline-block; }
+    #s03-scope-pill { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 6px; background: #1c2b41; border: 1px solid #3a5a86; font-size: 19px; font-size: 19px; color: #b8d2f5; font-weight: 600; }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s03" data-width="1920" data-height="1080">
+    <div id="s03-wrap">
+      <div class="kicker">TEAMWORK GRAPH · READ AS THE SIGNED-IN USER</div>
+
+      <div id="s03-graph">
+        <svg id="s03-lines" viewBox="0 0 860 740" aria-hidden="true">
+          <line id="s03-l1" x1="260" y1="160" x2="360" y2="310" stroke="#39424a" stroke-width="3" stroke-dasharray="8 8" />
+          <line id="s03-l2" x1="260" y1="600" x2="360" y2="480" stroke="#39424a" stroke-width="3" stroke-dasharray="8 8" />
+          <line id="s03-l3" x1="530" y1="600" x2="490" y2="470" stroke="#5c4a1d" stroke-width="3" stroke-dasharray="8 8" />
+          <line id="s03-l4" x1="530" y1="160" x2="490" y2="290" stroke="#39424a" stroke-width="3" stroke-dasharray="8 8" />
+        </svg>
+        <div id="g-center" class="gnode"><div class="lab">This issue</div><div class="ttl"><span class="key" style="font-size:22px">PAY-142</span> Add Redis cache to checkout</div></div>
+        <div id="g-parent" class="gnode"><div class="lab">Parent</div><div class="ttl"><span class="key" style="font-size:21px">PAY-12</span> Checkout v2</div><div class="sub">No decision recorded</div></div>
+        <div id="g-blocker" class="gnode"><div class="lab">Blocked by</div><div class="ttl"><span class="key" style="font-size:21px">PLAT-4</span> Rate limiting</div><div class="sub">1 decision recorded</div></div>
+        <div id="g-dec" class="gnode"><div class="lab">Decision on PLAT-4</div><div class="ttl">Remove Redis from checkout path</div><div class="sub">Active · decided 3 Mar 2026</div></div>
+        <div id="g-people" class="gnode"><div class="lab">People behind the page</div><div class="who">Priya Natarajan <span>(owner)</span></div><div class="who">Sam Lee <span>(contributor)</span></div></div>
+      </div>
+
+      <div id="s03-scope"><b>From Teamwork Graph, showing only what you can open.</b></div>
+
+      <aside class="panel">
+        <div class="panel-head"><img src="assets/icon.svg" alt="" /><h2>Why is this like this?</h2><span class="app">Parley</span></div>
+        <div class="p-body">
+          <div id="s03-gh" class="graph-head">Related work <span>· 1 with decisions</span></div>
+          <div id="s03-rel1" class="rel-row">
+            <div class="rel-top"><span class="rel-tag">Blocked by</span><span class="key">PLAT-4</span><span class="sum">Rate limiting</span></div>
+            <div id="s03-dec" class="dec-inline">
+              <h4 id="s03-dec-t">Remove Redis from checkout path</h4>
+              <p id="s03-dec-m" class="meta"><span class="pill ok">Active</span><span>Decided 3 Mar 2026 · by Priya Natarajan</span></p>
+              <p id="s03-dec-s" class="stmt">Checkout must not depend on Redis caching.</p>
+              <div id="s03-dec-p" class="people"><span class="lab">People</span><b>Priya Natarajan</b><em>(owner)</em><b>Sam Lee</b><em>(contributor)</em></div>
+              <div id="s03-dec-c" class="chips"><span class="chip"><span class="kind">Page</span>ADR-007</span><span class="chip"><span class="kind">Issue</span>PLAT-9</span></div>
+            </div>
+          </div>
+          <div id="s03-rel2" class="rel-row">
+            <div class="rel-top"><span class="rel-tag">Parent</span><span class="key">PAY-12</span><span class="sum">Checkout v2</span></div>
+          </div>
+          <p id="s03-hint" class="hint"><span class="dotmark"></span>From Teamwork Graph, showing only what you can open.</p>
+          <div id="s03-scope-pill">Scoped to your permissions · parent, blockers, linked work and page owners</div>
+        </div>
+      </aside>
+    </div>
+    <div class="cap">
+      <div id="s03-c1" class="cap-line">And because context lives in the work around an issue, not just the issue,</div>
+      <div id="s03-c2" class="cap-line">the panel reads Teamwork Graph: the blockers and related work,</div>
+      <div id="s03-c3" class="cap-line">the decisions recorded on them,</div>
+      <div id="s03-c4" class="cap-line">and the people behind the page that recorded the decision —</div>
+      <div id="s03-c5" class="cap-line">scoped to what the viewer can open.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":19.272,"d":{"s03-1":4.011,"s03-2":3.605,"s03-3":1.792,"s03-4":3.051,"s03-5":1.813},"s03-1":1.2,"s03-2":5.511,"s03-3":9.416,"s03-4":11.508,"s03-5":15.459}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.02 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    tl.fromTo("#g-center", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, T["s03-1"]);
+    tl.fromTo(".panel", { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, T["s03-1"] + 0.1);
+    tl.fromTo(["#s03-gh", "#s03-rel1", "#s03-rel2"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", stagger: 0.12 }, T["s03-2"]);
+    tl.fromTo(["#s03-l1", "#s03-l2", "#s03-l3", "#s03-l4"], { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.1 }, T["s03-2"] + 0.1);
+    tl.fromTo(["#g-parent", "#g-blocker"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: 0.12 }, T["s03-2"] + 0.15);
+    tl.fromTo("#s03-hint", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, T["s03-2"] + 0.5);
+    tl.fromTo("#s03-dec", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, T["s03-3"]);
+    tl.fromTo(["#s03-dec-t", "#s03-dec-m", "#s03-dec-s"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", stagger: 0.1 }, T["s03-3"] + 0.05);
+    tl.fromTo("#g-dec", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s03-3"] + 0.1);
+    tl.fromTo("#s03-dec-p", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, T["s03-4"]);
+    tl.fromTo("#g-people", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s03-4"] + 0.1);
+    tl.fromTo("#s03-dec-c", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s03-4"] + 0.7);
+    tl.fromTo("#s03-scope-pill", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, T["s03-5"]);
+    tl.fromTo("#s03-scope", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, T["s03-5"] + 0.05);
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s03-c1", "s03-1"); cap("s03-c2", "s03-2"); cap("s03-c3", "s03-3"); cap("s03-c4", "s03-4"); cap("s03-c5", "s03-5");
+    tl.to("#s03-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, T.dur - 0.35);
+    window.__timelines["s03"] = tl;
+  </script>
+</template>

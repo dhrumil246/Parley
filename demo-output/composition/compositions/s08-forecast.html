@@ -1,0 +1,273 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s08-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .topbar { height: 80px; padding: 0 32px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid #2c3338; }
+    .wordmark { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: #dee4ea; }
+    .tabs { display: flex; height: 80px; gap: 8px; margin-left: 8px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 24px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .tab.on { color: #85b8ff; border-bottom-color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .tab .count { display: inline-block; min-width: 26px; padding: 1px 7px; border-radius: 12px; background: #332e1d; color: #f5cd47; font-size: 17px; font-weight: 700; text-align: center; }
+    .budget { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 18px; color: #9fadbc; }
+    .meter { width: 96px; height: 8px; border-radius: 4px; background: #2c3338; overflow: hidden; }
+    .meter i { display: block; width: 78%; height: 100%; background: #579dff; }
+    .viewport { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+    #s08-page { position: absolute; left: 0; right: 0; top: 0; }
+    .page { height: 776px; padding: 20px 44px; }
+    .head-row { display: flex; align-items: center; justify-content: space-between; }
+    .head-row h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+    .seg { display: inline-flex; background: #2c3338; border-radius: 6px; padding: 3px; }
+    .seg span { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; font-size: 19px; color: #9fadbc; border-radius: 4px; }
+    .seg span.on { background: #22272b; color: #dee4ea; font-weight: 600; }
+    .seg .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .explainer { margin-top: 6px; font-size: 18px; color: #9fadbc; }
+    .whatif { margin-top: 12px; padding: 16px 22px 14px; border: 1px solid #39424a; border-radius: 10px; background: #22272b; }
+    .whatif-head { display: flex; align-items: baseline; gap: 14px; }
+    .whatif-head h3 { font-size: 25px; font-weight: 700; }
+    .whatif-head span { font-size: 18px; color: #9fadbc; }
+    .controls { display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr auto auto; gap: 20px; align-items: end; margin-top: 12px; }
+    .ctrl { min-width: 0; }
+    .ctrl-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 17px; color: #9fadbc; font-weight: 600; margin-bottom: 6px; }
+    .ctrl-val { color: #dee4ea; font-weight: 700; font-size: 18px; }
+    .selectbox { height: 42px; display: flex; align-items: center; padding: 0 12px; background: #1d2125; border: 1px solid #39424a; border-radius: 6px; font-size: 19px; color: #dee4ea; white-space: nowrap; overflow: hidden; }
+    .track { position: relative; height: 30px; }
+    .rail { position: absolute; left: 0; right: 0; top: 12px; height: 6px; border-radius: 3px; background: #39424a; }
+    .fill { position: absolute; left: 0; top: 12px; height: 6px; border-radius: 3px; background: #579dff; }
+    .thumb { position: absolute; top: 4px; left: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #579dff; border: 3px solid #1d2125; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+    .check { display: flex; align-items: center; gap: 10px; height: 42px; font-size: 19px; color: #dee4ea; font-weight: 500; white-space: nowrap; }
+    .box { width: 20px; height: 20px; border: 2px solid #8590a2; border-radius: 4px; }
+    .reset { display: inline-flex; align-items: center; height: 42px; padding: 0 16px; border-radius: 6px; background: #2c3338; color: #dee4ea; font-size: 19px; font-weight: 600; }
+    #s08-result { margin-top: 12px; padding-top: 10px; border-top: 1px solid #39424a; font-size: 22px; font-weight: 600; }
+    #s08-result .sep { margin: 0 10px; color: #8c9aab; }
+    #s08-result .good { color: #4bce97; font-weight: 700; }
+    .grid { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .grid th { text-align: left; font-size: 16px; font-weight: 600; color: #9fadbc; padding: 6px 8px; border-bottom: 1px solid #39424a; }
+    .grid th.r, .grid td.r { text-align: right; }
+    .grid td { padding: 12px 8px; border-bottom: 1px solid #2c3338; font-size: 21px; vertical-align: middle; }
+    .key { font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 700; color: #85b8ff; }
+    .epic-title { color: #9fadbc; margin-left: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+    .lane { position: relative; height: 30px; min-width: 280px; }
+    .lane .rng { position: absolute; top: 10px; height: 10px; border-radius: 2px; }
+    .rng.before { background: #6e4a48; }
+    .rng-after { position: absolute; top: 10px; height: 10px; border-radius: 2px; background: #4bce97; }
+    .lane .due { position: absolute; top: 4px; bottom: 4px; width: 2px; background: #dee4ea; }
+    .risk { font-weight: 700; }
+    .risk.high { color: #f87168; }
+    .risk.mid { color: #f5cd47; }
+    .risk.low { color: #4bce97; }
+    #s08-r1-after { opacity: 0; }
+    #s08-r1-after .arrow { color: #9fadbc; margin: 0 6px; font-weight: 500; }
+    #s08-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 7; opacity: 0; }
+
+    .bt h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.015em; }
+    .bt .sub { margin-top: 8px; font-size: 20px; color: #9fadbc; max-width: 1300px; line-height: 1.4; }
+    .stats { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 16px; margin-top: 20px; }
+    .stat { padding: 18px 22px; border: 1px solid #39424a; border-radius: 10px; background: #22272b; }
+    .stat dt { font-size: 18px; color: #9fadbc; line-height: 1.3; }
+    .stat dd { margin-top: 8px; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; color: #dee4ea; }
+    .stat.hero { background: #1c2b41; border-color: #3a5a86; }
+    .stat.hero dt { color: #b8d2f5; }
+    .stat.hero dd { font-size: 62px; font-weight: 900; color: #ffffff; }
+    .stat.hero dd span { font-size: 26px; font-weight: 600; color: #b8d2f5; letter-spacing: 0; }
+    .bt .hint { margin-top: 16px; font-size: 19px; color: #9fadbc; max-width: 1500px; line-height: 1.45; }
+    .bt-grid { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .bt-grid th { text-align: left; font-size: 16px; font-weight: 600; color: #9fadbc; padding: 5px 10px; border-bottom: 1px solid #39424a; }
+    .bt-grid th.r, .bt-grid td.r { text-align: right; }
+    .bt-grid td { padding: 6px 10px; border-bottom: 1px solid #2c3338; font-size: 19px; }
+    .bt-grid tr.alarm td { background: rgba(75, 206, 151, 0.08); }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s08" data-width="1920" data-height="1080">
+    <div id="s08-wrap">
+      <div class="window">
+        <div class="topbar">
+          <span class="wordmark">Parley</span>
+          <div class="tabs">
+            <span class="tab">Review</span>
+            <span class="tab">Decisions</span>
+            <span class="tab on">Forecast</span>
+            <span class="tab">Settings</span>
+          </div>
+          <span class="budget"><span class="meter"><i></i></span>312k tokens left today</span>
+        </div>
+        <div class="viewport">
+          <div id="s08-page">
+            <div class="page">
+              <div class="head-row">
+                <h2>2 of 3 epics likely to miss their date</h2>
+                <div class="seg">
+                  <span class="on">All teams</span>
+                  <span><i class="dot" style="background:#2898bd"></i>Payments</span>
+                  <span><i class="dot" style="background:#8f7ee7"></i>Platform</span>
+                </div>
+              </div>
+              <p class="explainer">Bars run from the 50% to the 85% likely finish; the line marks the due date.</p>
+
+              <section class="whatif">
+                <div class="whatif-head"><h3>What if?</h3><span>Move one lever and re-run the 2,000 futures with the same random draws.</span></div>
+                <div class="controls">
+                  <div class="ctrl">
+                    <div class="ctrl-top"><span>Epic</span></div>
+                    <div class="selectbox">PAY-12 — Checkout v2</div>
+                  </div>
+                  <div id="s08-c-due" class="ctrl">
+                    <div class="ctrl-top"><span>Due date</span><span class="ctrl-val"><span id="s08-val-old">unchanged</span><span id="s08-val-new" style="opacity:0">+2 wk</span></span></div>
+                    <div class="track">
+                      <div class="rail"></div>
+                      <div id="s08-fill" class="fill" style="width:20%"></div>
+                      <div id="s08-thumb" class="thumb" style="left:20%"></div>
+                    </div>
+                  </div>
+                  <div id="s08-c-desc" class="ctrl">
+                    <div class="ctrl-top"><span>De-scope</span><span class="ctrl-val">0 of 6 open</span></div>
+                    <div class="track">
+                      <div class="rail"></div>
+                      <div class="fill" style="width:0%"></div>
+                      <div class="thumb" style="left:0%"></div>
+                    </div>
+                  </div>
+                  <div id="s08-c-pace" class="ctrl">
+                    <div class="ctrl-top"><span>Team pace</span><span class="ctrl-val">unchanged</span></div>
+                    <div class="track">
+                      <div class="rail"></div>
+                      <div class="fill" style="width:33%"></div>
+                      <div class="thumb" style="left:33%"></div>
+                    </div>
+                  </div>
+                  <div id="s08-c-block" class="check"><span class="box"></span>Ignore blockers</div>
+                  <div id="s08-reset" class="reset" style="opacity:0">Reset</div>
+                </div>
+                <p id="s08-result">Expected slips <b>1.9 → 0.7</b><span class="sep">·</span><span class="key">PAY-12</span> slip risk <b>91% → 20%</b><span class="good"> −71 pts</span></p>
+              </section>
+
+              <table class="grid">
+                <thead>
+                  <tr><th>Epic</th><th>Team</th><th class="r">Open</th><th class="r">Due</th><th>Likely finish</th><th class="r">Slip risk</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="key">PAY-12</span><span class="epic-title">Checkout v2</span></td>
+                    <td><i class="dot" style="background:#2898bd"></i>Payments</td>
+                    <td class="r">6</td><td class="r">Jan 12</td>
+                    <td><div class="lane"><i class="rng before" style="left:22%;width:58%"></i><i id="s08-bar-after" class="rng-after" style="left:22%;width:30%;opacity:0"></i><i class="due" style="left:36%"></i></div></td>
+                    <td class="r"><span id="s08-r1-before" class="risk high">91%</span><span id="s08-r1-after"><span class="arrow">→</span><span class="risk low">20%</span></span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="key">PLAT-4</span><span class="epic-title">Rate limiting</span></td>
+                    <td><i class="dot" style="background:#8f7ee7"></i>Platform</td>
+                    <td class="r">14</td><td class="r">Jan 8</td>
+                    <td><div class="lane"><i class="rng before" style="left:18%;width:52%"></i><i class="due" style="left:30%"></i></div></td>
+                    <td class="r"><span class="risk high">74%</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="key">PLAT-2</span><span class="epic-title">Audit log</span></td>
+                    <td><i class="dot" style="background:#8f7ee7"></i>Platform</td>
+                    <td class="r">5</td><td class="r">Mar 1</td>
+                    <td><div class="lane"><i class="rng before" style="left:46%;width:30%"></i><i class="due" style="left:68%"></i></div></td>
+                    <td class="r"><span class="risk low">20%</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="page bt">
+              <h2>How far should you trust this forecast?</h2>
+              <p class="sub">Replayed on Apache Kafka release history: 23 minor releases, 7,359 issues, 62 snapshots taken 8, 4 and 2 weeks before each release target.</p>
+              <div class="stats">
+                <div id="s08-hero" class="stat hero"><dt>When risk was ≥ 30%</dt><dd>21 of 21 <span>slipped</span></dd></div>
+                <div id="s08-hit" class="stat"><dt>Hit rate (called slip at ≥ 50%)</dt><dd>59.7%</dd></div>
+                <div id="s08-brier" class="stat"><dt>Brier score (lower is better)</dt><dd>0.312</dd></div>
+                <div id="s08-base" class="stat"><dt>Base rate (always guessing “slip”)</dt><dd>62.9%</dd></div>
+              </div>
+              <p id="s08-hint" class="hint">Hit rate is below the base rate, so treat this as an alarm and a way to compare options — not a promise. The low end is optimistic: 40% of the 35 releases scored under 10% still slipped.</p>
+              <table class="bt-grid">
+                <thead><tr><th>Predicted slip risk</th><th class="r">Releases</th><th class="r">Actually slipped</th></tr></thead>
+                <tbody>
+                  <tr><td>0.0–0.1</td><td class="r">35</td><td class="r">40%</td></tr>
+                  <tr><td>0.1–0.2</td><td class="r">3</td><td class="r">67%</td></tr>
+                  <tr><td>0.2–0.3</td><td class="r">3</td><td class="r">67%</td></tr>
+                  <tr id="s08-a1" class="alarm"><td>0.3–0.4</td><td class="r">3</td><td class="r">100%</td></tr>
+                  <tr id="s08-a2" class="alarm"><td>0.4–0.5</td><td class="r">4</td><td class="r">100%</td></tr>
+                  <tr id="s08-a3" class="alarm"><td>0.5–0.6</td><td class="r">2</td><td class="r">100%</td></tr>
+                  <tr id="s08-a4" class="alarm"><td>0.6–0.7</td><td class="r">6</td><td class="r">100%</td></tr>
+                  <tr id="s08-a5" class="alarm"><td>0.7–0.8</td><td class="r">1</td><td class="r">100%</td></tr>
+                  <tr id="s08-a6" class="alarm"><td>0.9–1.0</td><td class="r">5</td><td class="r">100%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <svg id="s08-cursor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 2 L4 20 L9.2 15.4 L12.6 22.6 L15.6 21.2 L12.3 14.2 L19.4 14.2 Z" fill="#ffffff" stroke="#161a1d" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="cap">
+      <div id="s08-c1" class="cap-line">The Time Machine is not a magic eight ball, and we don't present it as one.</div>
+      <div id="s08-c2" class="cap-line">Move a lever — push the date, de-scope, add pace, or drop a blocker —</div>
+      <div id="s08-c3" class="cap-line">and the same two thousand futures re-run, live.</div>
+      <div id="s08-c4" class="cap-line">And we show its accuracy honestly:</div>
+      <div id="s08-c5" class="cap-line">on real Apache Kafka history, it called 59.7% of releases,</div>
+      <div id="s08-c6" class="cap-line">still below the base rate, so we don't headline that number.</div>
+      <div id="s08-c7" class="cap-line">What it does reliably is raise an alarm:</div>
+      <div id="s08-c8" class="cap-line">every release it scored at 30% or higher risk slipped.</div>
+      <div id="s08-c9" class="cap-line">That's why it scores deals, not replaces judgment.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":39.846,"d":{"s08-1":4.032,"s08-2":3.776,"s08-3":2.923,"s08-4":1.877,"s08-5":5.077,"s08-6":3.029,"s08-7":2.432,"s08-8":3.456,"s08-9":2.944},"s08-1":1.4,"s08-2":6.282,"s08-3":10.908,"s08-4":15.381,"s08-5":17.608,"s08-6":23.535,"s08-7":26.914,"s08-8":29.696,"s08-9":34.502}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s08-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.02 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    // Cursor drags Due date slider during chunk 2
+    const drag = T["s08-2"] + 0.35;
+    tl.set("#s08-cursor", { x: 1960, y: 900 }, 0);
+    tl.to("#s08-cursor", { opacity: 1, duration: 0.14 }, drag - 0.35);
+    tl.to("#s08-cursor", { x: 560, y: 384, duration: 0.34, ease: "power2.out" }, drag - 0.35);
+    tl.to("#s08-thumb", { x: 61.2, duration: 0.5, ease: "power2.inOut" }, drag);
+    tl.to("#s08-fill", { width: "40%", duration: 0.5, ease: "power2.inOut" }, drag);
+    tl.to("#s08-cursor", { x: 621, y: 384, duration: 0.5, ease: "power2.inOut" }, drag);
+    tl.to("#s08-val-old", { opacity: 0, duration: 0.12 }, drag + 0.3);
+    tl.to("#s08-val-new", { opacity: 1, duration: 0.12 }, drag + 0.34);
+    tl.to("#s08-reset", { opacity: 1, duration: 0.16 }, drag + 0.4);
+    tl.to("#s08-cursor", { opacity: 0, duration: 0.2 }, drag + 0.75);
+    // Levers highlight during chunk 2 (de-scope, pace, blockers)
+    tl.fromTo(["#s08-c-desc", "#s08-c-pace", "#s08-c-block"], { opacity: 0.45 }, { opacity: 1, duration: 0.2, stagger: 0.22 }, T["s08-2"] + 1.2);
+    // Result lands at chunk 3
+    const res = T["s08-3"] - 0.1;
+    tl.fromTo("#s08-result", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, res);
+    tl.fromTo("#s08-r1-before", { opacity: 1 }, { opacity: 0.55, duration: 0.2 }, res);
+    tl.fromTo("#s08-r1-after", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.26, ease: "power2.out" }, res);
+    tl.fromTo("#s08-bar-after", { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "power2.out" }, res);
+    // Pan down to the backtest panel at chunk 4
+    tl.to("#s08-page", { y: -776, duration: 0.5, ease: "power2.inOut" }, T["s08-4"] - 0.1);
+    tl.fromTo("#s08-hero", { scale: 0.96, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" }, T["s08-4"] + 0.35);
+    tl.fromTo(["#s08-hit", "#s08-brier", "#s08-base"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", stagger: 0.12 }, T["s08-5"] - 0.05);
+    tl.fromTo("#s08-hint", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, T["s08-5"] + 0.7);
+    // Hit rate vs base rate highlight
+    tl.fromTo(["#s08-hit", "#s08-base"], { borderColor: "#39424a" }, { borderColor: "#579dff", duration: 0.22 }, T["s08-6"] + 0.05);
+    tl.to(["#s08-hit", "#s08-base"], { borderColor: "#39424a", duration: 0.3 }, T["s08-6"] + 1.6);
+    // Alarm highlight
+    tl.fromTo("#s08-hero", { borderColor: "#3a5a86" }, { borderColor: "#579dff", duration: 0.22, yoyo: true, repeat: 1 }, T["s08-7"] + 0.1);
+    const alarms = ["#s08-a1", "#s08-a2", "#s08-a3", "#s08-a4", "#s08-a5", "#s08-a6"];
+    tl.fromTo(alarms, { backgroundColor: "rgba(75,206,151,0)" }, { backgroundColor: "rgba(75,206,151,0.22)", duration: 0.22, stagger: 0.12 }, T["s08-8"] + 0.05);
+    tl.to(alarms, { backgroundColor: "rgba(75,206,151,0.08)", duration: 0.3 }, T["s08-8"] + 1.3);
+    // Hint emphasis
+    tl.fromTo("#s08-hint", { opacity: 1 }, { opacity: 1, duration: 0.01 }, T["s08-9"]);
+    tl.fromTo("#s08-hint", { scale: 1 }, { scale: 1.012, duration: 0.2, ease: "power2.out", transformOrigin: "left center" }, T["s08-9"] + 0.05);
+    tl.to("#s08-hint", { scale: 1, duration: 0.24, ease: "power2.inOut" }, T["s08-9"] + 0.3);
+    // Captions
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s08-c1", "s08-1"); cap("s08-c2", "s08-2"); cap("s08-c3", "s08-3"); cap("s08-c4", "s08-4"); cap("s08-c5", "s08-5");
+    cap("s08-c6", "s08-6"); cap("s08-c7", "s08-7"); cap("s08-c8", "s08-8"); cap("s08-c9", "s08-9");
+    tl.to("#s08-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, T.dur - 0.35);
+    window.__timelines["s08"] = tl;
+  </script>
+</template>

@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s09-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 40px; }
+    #s09-lockup { display: flex; align-items: center; gap: 30px; }
+    #s09-icon { width: 120px; height: 120px; display: block; }
+    #s09-word { font-size: 132px; line-height: 1; font-weight: 900; letter-spacing: -0.04em; color: #ffffff; }
+    #s09-tag { margin-top: 22px; font-size: 56px; font-weight: 600; letter-spacing: -0.02em; color: #dee4ea; }
+    #s09-tag .accent { color: #579dff; }
+    #s09-pillars { margin-top: 30px; display: flex; gap: 16px; }
+    .pil { padding: 14px 24px; border: 1px solid #39424a; border-radius: 10px; background: #1d2125; font-size: 27px; font-weight: 600; color: #dee4ea; }
+    .pil b { color: #85b8ff; font-weight: 700; margin-right: 8px; }
+    #s09-small { margin-top: 34px; font-size: 27px; color: #9fadbc; letter-spacing: 0.01em; }
+    #s09-devpost { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 8px; background: #1c2b41; border: 1px solid #3a5a86; font-size: 25px; font-weight: 600; color: #b8d2f5; }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s09" data-width="1920" data-height="1080">
+    <div id="s09-wrap">
+      <div id="s09-lockup">
+        <img id="s09-icon" src="assets/icon.svg" alt="" />
+        <div id="s09-word">Parley</div>
+      </div>
+      <div id="s09-tag">Context is <span class="accent">why.</span></div>
+      <div id="s09-pillars">
+        <div id="s09-p1" class="pil"><b>Memory</b>of why</div>
+        <div id="s09-p2" class="pil"><b>Judgment</b>for what's next</div>
+        <div id="s09-p3" class="pil"><b>Foresight</b>on what it costs</div>
+      </div>
+      <div id="s09-small">A Forge app for Jira · Runs on Atlassian · Rovo agent inside · Teamwork Graph</div>
+      <div id="s09-devpost">Install link and instructions on Devpost</div>
+    </div>
+    <div class="cap">
+      <div id="s09-c1" class="cap-line">Parley: memory of why, judgment for what's next, and foresight on what it costs.</div>
+      <div id="s09-c2" class="cap-line">One Forge app, running entirely on Atlassian.</div>
+      <div id="s09-c3" class="cap-line">Install link and instructions are on Devpost.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":15.998,"d":{"s09-1":4.736,"s09-2":2.859,"s09-3":2.603},"s09-1":1.6,"s09-2":6.686,"s09-3":9.895}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s09-icon", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s09-word", { clipPath: "inset(0 100% 0 0)", x: -16 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.5, ease: "power4.out" }, 0.05);
+    tl.fromTo("#s09-tag", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, 0.45);
+    tl.fromTo("#s09-p1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s09-1"] + 0.1);
+    tl.fromTo("#s09-p2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s09-1"] + 0.45);
+    tl.fromTo("#s09-p3", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s09-1"] + 0.8);
+    tl.fromTo("#s09-small", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, T["s09-2"] + 0.1);
+    tl.fromTo("#s09-devpost", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, T["s09-3"]);
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s09-c1", "s09-1"); cap("s09-c2", "s09-2"); cap("s09-c3", "s09-3");
+    window.__timelines["s09"] = tl;
+  </script>
+</template>

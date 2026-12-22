@@ -4,3 +4,6 @@ dist/
 .superpowers/
 static/app/dist
 static/app/node_modules
+
+.DS_Store
+**/.hyperframes/

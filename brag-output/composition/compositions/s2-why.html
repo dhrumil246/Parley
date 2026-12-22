@@ -1,0 +1,75 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s2-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #s2-left { position: absolute; left: 96px; top: 250px; width: 600px; }
+    #s2-cap1 { position: absolute; left: 0; top: 0; width: 600px; font-size: 46px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: #dee4ea; }
+    #s2-cap2 { position: absolute; left: 0; top: 0; width: 600px; font-size: 64px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; color: #dee4ea; }
+    .w { display: inline-block; }
+    .accent { color: #579dff; }
+    #s2-card { position: absolute; left: 760px; top: 140px; width: 1064px; padding: 46px 52px 50px; background: #1d2125; border: 1px solid #39424a; border-radius: 16px; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.45); transform-origin: 50% 40%; }
+    #s2-head { display: flex; align-items: center; gap: 16px; }
+    .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; font-size: 18px; font-weight: 700; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .meta-t { font-size: 21px; color: #9fadbc; }
+    #s2-card h1 { margin-top: 18px; font-size: 44px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: #dee4ea; }
+    .facts { margin-top: 30px; display: grid; grid-template-columns: 118px 1fr; gap: 18px 22px; }
+    .facts dt { font-size: 19px; font-weight: 700; color: #9fadbc; padding-top: 3px; }
+    .facts dd { font-size: 25px; line-height: 1.42; color: #dee4ea; }
+    .facts ul { list-style: none; padding: 0; }
+    .facts li { position: relative; padding-left: 22px; font-size: 24px; line-height: 1.5; }
+    .facts li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: #8c9aab; }
+    .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 8px; font-size: 20px; color: #dee4ea; background: #2c3338; padding: 6px 13px; border-radius: 4px; }
+    .chip-kind { font-size: 16px; color: #9fadbc; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-wrap">
+      <div id="s2-left">
+        <div id="s2-cap1"><span class="w">Every</span> <span class="w">system</span> <span class="w">of</span> <span class="w">record</span> <span class="w">knows</span> <span class="w">what</span> <span class="w">happened.</span></div>
+        <div id="s2-cap2"><span class="w">Parley</span> <span class="w">remembers</span> <span class="w accent">why.</span></div>
+      </div>
+      <div id="s2-card">
+        <div id="s2-head">
+          <span class="pill ok">Active</span>
+          <span class="meta-t">Decided 3 Mar 2026 · by Priya Natarajan</span>
+        </div>
+        <h1 id="s2-title">Remove Redis from checkout path</h1>
+        <dl class="facts">
+          <dt id="s2-dt1">Why</dt>
+          <dd id="s2-dd1">A Redis eviction storm pushed checkout p99 latency to 9 s for 40 minutes.</dd>
+          <dt id="s2-dt2">Ruled out</dt>
+          <dd id="s2-dd2"><ul><li>A larger Redis cluster</li><li>Client-side retries only</li></ul></dd>
+          <dt id="s2-dt3">Source</dt>
+          <dd id="s2-dd3">Page · ADR-007: Remove Redis from checkout path</dd>
+          <dt id="s2-dt4">Evidence</dt>
+          <dd id="s2-dd4" class="chips">
+            <span id="s2-chip1" class="chip"><span class="chip-kind">Page</span>ADR-007</span>
+            <span id="s2-chip2" class="chip"><span class="chip-kind">Issue</span>CORE-12</span>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Card opens out of the banner (object becomes the world) at scene start (3.82s global).
+    tl.fromTo("#s2-card", { opacity: 0, scale: 1.06, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.4, ease: "power4.out" }, 0);
+    tl.fromTo("#s2-head", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.1);
+    tl.fromTo("#s2-title", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.18);
+    tl.fromTo("#s2-dt1, #s2-dd1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.34);
+    tl.fromTo("#s2-dt2, #s2-dd2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.48);
+    tl.fromTo("#s2-dt3, #s2-dd3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.6);
+    tl.fromTo("#s2-dt4", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.68);
+    tl.fromTo("#s2-chip1", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.24, ease: "power3.out" }, 0.66);
+    tl.fromTo("#s2-chip2", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.24, ease: "power3.out" }, 0.74);
+    // Captions: beat-aligned word reveals (global 4.17 and 6.82)
+    tl.fromTo("#s2-cap1 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.067 }, 0.35);
+    tl.to("#s2-cap1 .w", { opacity: 0, filter: "blur(6px)", duration: 0.13, ease: "power2.in", stagger: 0.02 }, 2.84);
+    tl.fromTo("#s2-cap2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.067 }, 3.0);
+    // Exit slide into the workspace
+    tl.to("#s2-wrap", { x: -70, opacity: 0, filter: "blur(6px)", duration: 0.36, ease: "power2.in" }, 5.11);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

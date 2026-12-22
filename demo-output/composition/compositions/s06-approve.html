@@ -1,0 +1,282 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s06-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .phase { position: absolute; inset: 0; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .topbar { height: 80px; padding: 0 32px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid #2c3338; }
+    .wordmark { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: #dee4ea; }
+    .tabs { display: flex; height: 80px; gap: 8px; margin-left: 8px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 24px; color: #9fadbc; border-bottom: 3px solid transparent; display: inline-flex; height: 100%; }
+    .tab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .tab .count { display: inline-block; min-width: 26px; padding: 1px 7px; border-radius: 12px; background: #332e1d; color: #f5cd47; font-size: 17px; font-weight: 700; text-align: center; }
+    .budget { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 18px; color: #9fadbc; }
+    .meter { width: 96px; height: 8px; border-radius: 4px; background: #2c3338; overflow: hidden; }
+    .meter i { display: block; width: 78%; height: 100%; background: #579dff; }
+    .body { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; display: flex; }
+    .list-pane { width: 380px; border-right: 1px solid #2c3338; background: #191e22; padding: 22px 20px; }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .pane-head h2 { font-size: 26px; font-weight: 700; }
+    .btn-primary { display: inline-flex; align-items: center; height: 50px; padding: 0 22px; border-radius: 6px; background: #579dff; color: #1d2125; font-size: 23px; font-weight: 700; }
+    .btn { display: inline-flex; align-items: center; height: 50px; padding: 0 20px; border-radius: 6px; background: #2c3338; color: #dee4ea; font-size: 23px; font-weight: 500; }
+    .row { background: #22272b; border: 1px solid #39424a; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+    .row.on { border-color: #579dff; }
+    .row-title { font-size: 19px; line-height: 1.38; font-weight: 600; color: #dee4ea; }
+    .row-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 17px; color: #9fadbc; }
+    .pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 4px; font-size: 17px; font-weight: 700; }
+    .pill.warn { background: #332e1d; color: #f5cd47; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .detail-pane { flex: 1; padding: 22px 34px 0; min-width: 0; }
+    .detail-pane h1 { font-size: 26px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+    .meta { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 19px; color: #9fadbc; }
+    .review-box { border: 1px solid #39424a; border-radius: 10px; margin-top: 14px; overflow: hidden; }
+    .checks { list-style: none; padding: 14px 22px; margin: 0; }
+    .checks li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; font-size: 24px; line-height: 1.42; }
+    .checks li + li { margin-top: 5px; }
+    .checks .ok > span:first-child { color: #4bce97; font-weight: 700; }
+    .checks b { font-weight: 700; }
+    .review-bar { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: #22272b; border-top: 1px solid #2c3338; min-height: 80px; }
+    .hint { font-size: 20px; color: #9fadbc; }
+    #s06-result { font-size: 26px; font-weight: 700; color: #4bce97; }
+    #s06-btn-busy { display: none; }
+    .changes { list-style: none; padding: 0; margin: 18px 0 0; }
+    .change { display: grid; grid-template-columns: 34px 122px 1fr; gap: 12px; padding: 12px 0; }
+    .change + .change { border-top: 1px solid #2c3338; }
+    .sign { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 700; text-align: center; line-height: 1.2; }
+    .add .sign { color: #4bce97; }
+    .del .sign { color: #f87168; }
+    .key { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; color: #85b8ff; padding-top: 2px; }
+    .line { font-size: 25px; font-weight: 600; line-height: 1.3; }
+    .del .line { text-decoration: line-through; text-decoration-color: #f87168; }
+    .why { font-size: 20px; color: #9fadbc; margin-top: 3px; }
+    #s06-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 7; opacity: 0; }
+
+    /* Jira board phase */
+    .jira-bar { height: 68px; padding: 0 30px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2c3338; background: #191e22; }
+    .jira-mark { font-size: 20px; font-size: 20px; font-weight: 900; letter-spacing: 0.04em; color: #85b8ff; }
+    .crumb { font-size: 21px; color: #9fadbc; }
+    .crumb b { color: #dee4ea; font-weight: 600; }
+    .board { display: flex; gap: 26px; padding: 26px 34px; }
+    .col { flex: 1; }
+    .col h3 { font-size: 21px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fadbc; padding-bottom: 10px; border-bottom: 1px solid #2c3338; }
+    .card { margin-top: 16px; background: #22272b; border: 1px solid #39424a; border-radius: 10px; padding: 20px 22px; }
+    .card .top { display: flex; align-items: center; gap: 10px; }
+    .card .key { font-size: 19px; padding: 0; }
+    .card h4 { margin-top: 10px; font-size: 26px; font-weight: 650; line-height: 1.25; }
+    .card .fields { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .tag { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 4px; font-size: 19px; font-weight: 600; background: #2c3338; color: #c7d1db; }
+    .tag.new { background: #1c2b41; color: #85b8ff; border: 1px solid #3a5a86; }
+    .tag.del { background: #42221f; color: #f87168; }
+    .changed { border-color: #579dff; box-shadow: 0 0 0 2px rgba(87,157,255,0.25); }
+    #s06-board-note { position: absolute; left: 34px; bottom: 22px; font-size: 20px; color: #9fadbc; }
+    #s06-board-note b { color: #85b8ff; }
+
+    /* Decisions phase */
+    .rows { list-style: none; padding: 0; margin: 0; }
+    .drow { width: 100%; display: block; text-align: left; background: #22272b; border: 1px solid #39424a; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+    .drow.on { border-color: #579dff; background: #1f2a38; }
+    .drow .row-title { font-size: 21px; }
+    .drow .row-meta { font-size: 18px; }
+    .d-pane { padding: 30px 40px; }
+    .d-pane .pill { height: 30px; font-size: 18px; }
+    .d-pane h1 { font-size: 38px; line-height: 1.16; font-weight: 700; letter-spacing: -0.02em; margin-top: 16px; }
+    .d-pane .meta { margin-top: 12px; font-size: 20px; }
+    .d-pane .stmt { margin-top: 18px; font-size: 25px; line-height: 1.42; color: #dee4ea; }
+    .facts { margin-top: 20px; display: grid; grid-template-columns: 118px 1fr; gap: 14px 22px; }
+    .facts dt { font-size: 20px; font-weight: 700; color: #9fadbc; padding-top: 3px; }
+    .facts dd { font-size: 24px; line-height: 1.42; color: #dee4ea; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 8px; font-size: 20px; color: #dee4ea; background: #2c3338; padding: 5px 12px; border-radius: 4px; }
+    .chip .kind { font-size: 16px; color: #9fadbc; }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s06" data-width="1920" data-height="1080">
+    <div id="s06-wrap">
+      <!-- Phase 1: approve in Parley -->
+      <div id="s06-p1" class="phase">
+        <div class="window">
+          <div class="topbar">
+            <span class="wordmark">Parley</span>
+            <div class="tabs">
+              <span class="tab on">Review<span id="s06-count" class="count">1</span></span>
+              <span class="tab">Decisions</span>
+              <span class="tab">Forecast</span>
+              <span class="tab">Settings</span>
+            </div>
+            <span class="budget"><span class="meter"><i></i></span>312k tokens left today</span>
+          </div>
+          <div class="body">
+            <aside class="list-pane">
+              <div class="pane-head"><h2>Summits</h2><span class="btn-primary" style="height:46px;font-size:21px">Run summit</span></div>
+              <div class="row on">
+                <div class="row-title">PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</div>
+                <div class="row-meta"><span id="s06-row-pill" class="pill warn">Needs review</span><span>just now</span></div>
+              </div>
+            </aside>
+            <section class="detail-pane">
+              <h1>PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</h1>
+              <div class="meta"><span id="s06-pill" class="pill warn">Needs review</span><span>Run manually · just now</span><span>5 turns</span></div>
+              <section class="review-box">
+                <ul class="checks">
+                  <li class="ok"><span>✓</span><span>Every issue exists, every citation resolves, capacity holds</span></li>
+                  <li class="ok"><span>✓</span><span>Respects “Remove Redis from checkout path”</span></li>
+                  <li class="ok"><span>↓</span><span>Expected slips <b>1.9 → 0.7</b></span></li>
+                </ul>
+                <footer class="review-bar">
+                  <span id="s06-btns" style="display:flex;gap:14px;align-items:center">
+                    <span id="s06-approve" class="btn-primary"><span id="s06-btn-label">Approve and apply 3 changes</span><span id="s06-btn-busy">Applying…</span></span>
+                    <span class="btn">Reject</span>
+                  </span>
+                  <span id="s06-result">Applied. The changes are in Jira.</span>
+                  <span id="s06-hint" class="hint">Applies as you, with your Jira permissions.</span>
+                </footer>
+              </section>
+              <ol class="changes">
+                <li class="change add"><span class="sign">+</span><span class="key">PAY-31</span><div><p class="line">Moved to Platform</p><p class="why">Platform owns the limiter code path.</p></div></li>
+                <li class="change del"><span class="sign">−</span><span class="key">PAY-19</span><div><p class="line">Descoped from this release</p><p class="why">Saved carts are not needed for the pricing launch.</p></div></li>
+                <li class="change add"><span class="sign">+</span><span class="key">PAY-12</span><div><p class="line">Due date set to 2027-01-26</p><p class="why">Two weeks absorbs the hand-off.</p></div></li>
+              </ol>
+            </section>
+          </div>
+        </div>
+        <svg id="s06-cursor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 2 L4 20 L9.2 15.4 L12.6 22.6 L15.6 21.2 L12.3 14.2 L19.4 14.2 Z" fill="#ffffff" stroke="#161a1d" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Phase 2: Jira board shows the real change -->
+      <div id="s06-p2" class="phase" style="opacity:0">
+        <div class="window">
+          <div class="jira-bar">
+            <span class="jira-mark">JIRA</span>
+            <span class="crumb">Projects / <b>Payments</b> / <b>Board</b></span>
+            <span class="crumb" style="margin-left:auto">Applied as Devon Cole · with your Jira permissions</span>
+          </div>
+          <div class="board">
+            <div class="col">
+              <h3>Payments · In progress</h3>
+              <div id="s06-card1" class="card changed">
+                <div class="top"><span class="key">PAY-12</span><span class="tag">Epic</span></div>
+                <h4>Checkout v2</h4>
+                <div class="fields"><span class="tag new">Due 26 Jan 2027</span><span class="tag">was 12 Jan 2027</span></div>
+              </div>
+              <div id="s06-card2" class="card changed">
+                <div class="top"><span class="key">PAY-19</span><span class="tag">Task</span></div>
+                <h4>Saved carts</h4>
+                <div class="fields"><span class="tag del">descoped</span><span class="tag">not in this release</span></div>
+              </div>
+            </div>
+            <div class="col">
+              <h3>Platform · In progress</h3>
+              <div id="s06-card3" class="card changed">
+                <div class="top"><span class="key">PAY-31</span><span class="tag">Task</span></div>
+                <h4>Rate-limit client</h4>
+                <div class="fields"><span class="tag new">Moved to Platform</span><span class="tag">was Payments</span></div>
+              </div>
+            </div>
+            <div class="col">
+              <h3>Forecast after the deal</h3>
+              <div id="s06-card4" class="card">
+                <div class="top"><span class="tag new">Expected slips</span></div>
+                <h4 style="font-size:44px;margin-top:14px">1.9 <span style="color:#9fadbc;font-weight:400">→</span> 0.7</h4>
+                <div class="fields"><span class="tag">PAY-12 slip risk 91% → 18%</span></div>
+              </div>
+            </div>
+          </div>
+          <div id="s06-board-note"><b>Applied by Parley.</b> Three typed Jira changes, written as the approving user.</div>
+        </div>
+      </div>
+
+      <!-- Phase 3: the deal becomes a decision -->
+      <div id="s06-p3" class="phase" style="opacity:0">
+        <div class="window">
+          <div class="topbar">
+            <span class="wordmark">Parley</span>
+            <div class="tabs">
+              <span class="tab">Review</span>
+              <span class="tab on">Decisions</span>
+              <span class="tab">Forecast</span>
+              <span class="tab">Settings</span>
+            </div>
+            <span class="budget"><span class="meter"><i></i></span>312k tokens left today</span>
+          </div>
+          <div class="body">
+            <aside class="list-pane">
+              <div class="pane-head"><h2>Decisions <span style="color:#9fadbc;font-weight:500;font-size:22px">2</span></h2><span class="btn" style="height:44px;font-size:20px">Scan history</span></div>
+              <ul class="rows">
+                <li><span id="s06-drow2" class="drow on"><span class="row-title">Summit deal: Move PAY-31 to team Platform; Descope PAY-19…</span><span class="row-meta"><span class="pill ok">Active</span><span>22 Dec 2026</span><span>3 issues</span></span></span></li>
+                <li><span class="drow"><span class="row-title">Remove Redis from checkout path</span><span class="row-meta"><span>3 Mar 2026</span><span>Page</span><span>1 issue</span></span></span></li>
+              </ul>
+            </aside>
+            <section class="detail-pane d-pane">
+              <span class="pill ok">Active</span>
+              <h1 id="s06-dt">Summit deal: Move PAY-31 to team Platform; Descope PAY-19…</h1>
+              <p id="s06-dm" class="meta">Decided 22 Dec 2026 · by Devon Cole</p>
+              <p id="s06-ds" class="stmt">Move PAY-31 to team Platform; Descope PAY-19; PAY-12 due → 2027-01-26</p>
+              <dl class="facts">
+                <dt id="s06-f1t">Why</dt><dd id="s06-f1d">Platform owns the limiter code path. Saved carts are not needed for the pricing launch. Two weeks absorbs the hand-off.</dd>
+                <dt id="s06-f2t">Affects</dt><dd id="s06-f2d" class="chips"><span class="key" style="background:none;padding:0;font-size:22px">PAY-31</span><span class="key" style="background:none;padding:0;font-size:22px">PAY-19</span><span class="key" style="background:none;padding:0;font-size:22px">PAY-12</span></dd>
+                <dt id="s06-f3t">Source</dt><dd id="s06-f3d">A summit deal approved in Parley</dd>
+                <dt id="s06-f4t">Evidence</dt><dd id="s06-f4d" class="chips"><span class="chip"><span class="kind">Issue</span>PLAT-4</span></dd>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">
+      <div id="s06-c1" class="cap-line">Nothing changes in Jira until a person approves it.</div>
+      <div id="s06-c2" class="cap-line">One click applies the changes as you, with your permissions,</div>
+      <div id="s06-c3" class="cap-line">and the deal itself becomes a recorded decision with its evidence.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":15.755,"d":{"s06-1":3.243,"s06-2":3.264,"s06-3":3.648},"s06-1":1.2,"s06-2":5.293,"s06-3":9.907}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.02 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    // Cursor moves to Approve during chunk 1, clicks on chunk 2
+    tl.set("#s06-cursor", { x: 1960, y: 900 }, 0);
+    tl.to("#s06-cursor", { opacity: 1, duration: 0.14 }, T["s06-1"] + 0.25);
+    tl.to("#s06-cursor", { x: 470, y: 392, duration: 0.55, ease: "power2.out" }, T["s06-1"] + 0.25);
+    const click = T["s06-2"] + 0.1;
+    tl.to("#s06-cursor", { scale: 0.88, duration: 0.07, ease: "power2.in" }, click);
+    tl.to("#s06-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, click + 0.07);
+    tl.to("#s06-approve", { scale: 0.97, duration: 0.07, ease: "power2.in" }, click);
+    tl.to("#s06-approve", { scale: 1, duration: 0.16, ease: "power2.out" }, click + 0.07);
+    tl.set("#s06-btn-label", { display: "none" }, click + 0.05);
+    tl.set("#s06-btn-busy", { display: "inline" }, click + 0.05);
+    // Applied
+    const applied = click + 0.75;
+    tl.set("#s06-btns", { display: "none" }, applied);
+    tl.set("#s06-hint", { display: "none" }, applied);
+    tl.set("#s06-result", { opacity: 0 }, applied);
+    tl.fromTo("#s06-result", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, applied);
+    tl.to("#s06-cursor", { opacity: 0, duration: 0.16 }, applied + 0.1);
+    tl.to("#s06-count", { opacity: 0, duration: 0.2 }, applied);
+    tl.set("#s06-pill, #s06-row-pill", { backgroundColor: "#1c3329", color: "#4bce97", innerText: "Applied" }, applied);
+    // Cut to Jira board at chunk 2 mid / chunk 3 start? Board shows the change is real; cut at chunk 2 + 1.6
+    const cutBoard = T["s06-2"] + 1.75;
+    tl.to("#s06-p1", { opacity: 0, duration: 0.28, ease: "power2.in" }, cutBoard - 0.28);
+    tl.to("#s06-p2", { opacity: 1, duration: 0.3, ease: "power2.out" }, cutBoard);
+    tl.fromTo(["#s06-card1", "#s06-card2", "#s06-card3"], { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", stagger: 0.14 }, cutBoard + 0.1);
+    tl.fromTo("#s06-card4", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, cutBoard + 0.55);
+    // Cut to Decisions at chunk 3 start
+    const cutDec = T["s06-3"] - 0.15;
+    tl.to("#s06-p2", { opacity: 0, duration: 0.28, ease: "power2.in" }, cutDec - 0.28);
+    tl.to("#s06-p3", { opacity: 1, duration: 0.3, ease: "power2.out" }, cutDec);
+    tl.fromTo("#s06-drow2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, cutDec + 0.15);
+    tl.fromTo(["#s06-dt", "#s06-dm", "#s06-ds"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out", stagger: 0.1 }, cutDec + 0.3);
+    tl.fromTo(["#s06-f1t", "#s06-f1d", "#s06-f2t", "#s06-f2d", "#s06-f3t", "#s06-f3d", "#s06-f4t", "#s06-f4d"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", stagger: 0.06 }, cutDec + 0.6);
+    // Captions
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s06-c1", "s06-1"); cap("s06-c2", "s06-2"); cap("s06-c3", "s06-3");
+    tl.to("#s06-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, T.dur - 0.35);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

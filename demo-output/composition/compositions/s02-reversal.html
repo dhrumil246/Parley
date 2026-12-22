@@ -1,0 +1,201 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s02-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .jira-bar { height: 64px; padding: 0 28px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2c3338; background: #191e22; }
+    .jira-mark { font-size: 20px; font-weight: 900; letter-spacing: 0.04em; color: #85b8ff; }
+    .crumb { font-size: 20px; color: #9fadbc; }
+    .crumb b { color: #dee4ea; font-weight: 600; }
+    .body { position: absolute; top: 64px; left: 0; right: 0; bottom: 0; display: flex; }
+    .issue { width: 1084px; padding: 34px 46px 0; }
+    .issue .top { display: flex; align-items: center; gap: 14px; }
+    .key { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; color: #85b8ff; background: #1c2b41; padding: 4px 12px; border-radius: 6px; }
+    .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; font-size: 18px; font-weight: 700; }
+    .pill.neutral { background: #2c3338; color: #9fadbc; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .pill.warn { background: #332e1d; color: #f5cd47; }
+    .issue h1 { margin-top: 24px; font-size: 58px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+    .issue .desc { margin-top: 18px; font-size: 27px; line-height: 1.45; color: #c7d1db; }
+    .issue .fields { margin-top: 36px; display: grid; grid-template-columns: 150px 1fr 150px 1fr; gap: 18px 20px; font-size: 21px; color: #9fadbc; padding-top: 26px; border-top: 1px solid #2c3338; }
+    .issue .fields b { color: #dee4ea; font-weight: 600; }
+    .comment { margin-top: 34px; height: 84px; border: 1px solid #39424a; border-radius: 8px; display: flex; align-items: center; padding: 0 20px; font-size: 22px; color: #8c9aab; background: #191e22; }
+
+    .panel { flex: 1; border-left: 1px solid #2c3338; background: #191e22; display: flex; flex-direction: column; min-width: 0; }
+    .panel-head { display: flex; align-items: center; gap: 12px; padding: 18px 26px 14px; border-bottom: 1px solid #2c3338; }
+    .panel-head img { width: 26px; height: 26px; }
+    .panel-head h2 { font-size: 23px; font-weight: 700; }
+    .panel-head .app { margin-left: auto; font-size: 17px; color: #8c9aab; }
+    .panel-scroll { flex: 1; padding: 18px 26px 0; overflow: hidden; }
+    .reversal { border: 1px solid #5c4a1d; background: #26241c; border-left: 6px solid #f5cd47; border-radius: 8px; padding: 18px 20px 16px; }
+    .reversal h3 { font-size: 27px; line-height: 1.24; font-weight: 700; color: #f5cd47; letter-spacing: -0.012em; }
+    .reversal h3 .bang { font-weight: 900; margin-right: 10px; }
+    .reversal .why-text { margin-top: 8px; font-size: 19px; line-height: 1.38; color: #dee4ea; }
+    .det { margin-top: 10px; background: #1d2125; border: 1px solid #39424a; border-radius: 8px; padding: 14px 16px; }
+    .det summary { font-size: 19px; font-weight: 700; color: #c7d1db; list-style: none; display: flex; align-items: center; gap: 8px; }
+    .det summary::before { content: "▾"; color: #9fadbc; font-size: 18px; }
+    .dec { margin-top: 10px; padding-top: 10px; border-top: 1px solid #2c3338; }
+    .dec h4 { font-size: 23px; font-weight: 700; letter-spacing: -0.01em; }
+    .dec .meta { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 17px; color: #9fadbc; }
+    .dec .stmt { margin-top: 8px; font-size: 20px; line-height: 1.36; font-weight: 500; color: #dee4ea; }
+    .facts { margin-top: 8px; display: grid; grid-template-columns: 92px 1fr; gap: 4px 14px; }
+    .facts dt { font-size: 17px; font-weight: 700; color: #9fadbc; }
+    .facts dd { font-size: 19px; line-height: 1.32; color: #dee4ea; }
+    .facts ul { list-style: none; padding: 0; margin: 0; }
+    .facts li { position: relative; padding-left: 18px; }
+    .facts li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: #8c9aab; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 7px; font-size: 19px; color: #dee4ea; background: #2c3338; padding: 4px 11px; border-radius: 4px; border: 1px solid transparent; }
+    .chip .kind { font-size: 15px; color: #9fadbc; }
+    #s02-chip-adr { border-color: #579dff; }
+    #s02-toast { position: absolute; left: 100px; top: 640px; z-index: 6; padding: 12px 18px; border-radius: 8px; background: #1c2b41; border: 1px solid #3a5a86; color: #dee4ea; font-size: 20px; font-weight: 600; opacity: 0; }
+    #s02-toast b { color: #85b8ff; }
+    .foot { padding: 12px 26px 16px; border-top: 1px solid #2c3338; background: #191e22; }
+    .btns { display: flex; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 6px; background: #2c3338; color: #dee4ea; font-size: 21px; font-weight: 600; }
+    .btn.primary { background: #579dff; color: #1d2125; font-weight: 700; }
+    .btn.disabled { opacity: 0.45; }
+    .form-label { font-size: 19px; font-weight: 600; color: #c7d1db; }
+    .ta { margin-top: 6px; height: 68px; border: 1px solid #579dff; border-radius: 6px; background: #1d2125; padding: 18px 14px; font-size: 20px; line-height: 1.4; color: #dee4ea; }
+    .ta .ph { color: #8c9aab; }
+    #s02-typed .wd { display: inline-block; margin-right: 6px; opacity: 0; }
+    #s02-done { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 22px; font-weight: 700; color: #4bce97; }
+    #s02-done .sub { font-weight: 500; color: #9fadbc; font-size: 18px; }
+    #s02-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 7; opacity: 0; }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
+    <div id="s02-wrap">
+      <div class="window">
+        <div class="jira-bar">
+          <span class="jira-mark">JIRA</span>
+          <span class="crumb">Projects / <b>Payments</b> / <b>PAY-142</b></span>
+          <span class="crumb" style="margin-left:auto">Issue view · Parley issue panel</span>
+        </div>
+        <div class="body">
+          <section class="issue">
+            <div class="top"><span class="key">PAY-142</span><span class="pill neutral">Task</span><span style="font-size:20px;color:#9fadbc">PAY · Payments</span></div>
+            <h1 id="s02-title">Add Redis cache to checkout</h1>
+            <p id="s02-desc" class="desc">Cache price quotes in Redis to cut checkout latency.</p>
+            <div id="s02-fields" class="fields">
+              <span>Project</span><b>PAY · Payments</b><span>Type</span><b>Task</b>
+              <span>Priority</span><b>High</b><span>Reporter</span><b>Devon Cole</b>
+            </div>
+            <div id="s02-comment" class="comment">Add a comment…</div>
+          </section>
+          <aside class="panel">
+            <div class="panel-head"><img src="assets/icon.svg" alt="" /><h2>Why is this like this?</h2><span class="app">Parley</span></div>
+            <div id="s02-scroll" class="panel-scroll">
+              <section id="s02-banner" class="reversal">
+                <h3><span class="bang">!</span>This issue may reverse “Remove Redis from checkout path”</h3>
+                <p id="s02-expl" class="why-text">PAY-142 adds a Redis cache in front of checkout pricing, which ADR-007 ruled out after the eviction outage.</p>
+                <div id="s02-det" class="det">
+                  <summary>The decision</summary>
+                  <article id="s02-dec" class="dec">
+                    <h4 id="s02-d1">Remove Redis from checkout path</h4>
+                    <p id="s02-d2" class="meta"><span class="pill ok">Active</span><span>Decided 3 Mar 2026 · by Priya Natarajan</span></p>
+                    <p id="s02-d3" class="stmt">Checkout must not depend on Redis caching.</p>
+                    <dl class="facts">
+                      <dt id="s02-f1t">Why</dt><dd id="s02-f1d">The March eviction storm took checkout down for 40 minutes (PLAT-9).</dd>
+                      <dt id="s02-f2t">Ruled out</dt><dd id="s02-f2d"><ul><li>A larger Redis cluster</li><li>Client-side retries only</li></ul></dd>
+                      <dt id="s02-f3t">Affects</dt><dd id="s02-f3d"><span class="key" style="font-size:18px;background:none;padding:0">PAY-12</span></dd>
+                      <dt id="s02-f4t">Source</dt><dd id="s02-f4d">Page · ADR-007: Remove Redis from checkout path</dd>
+                      <dt id="s02-f5t">Evidence</dt><dd id="s02-f5d" class="chips">
+                        <span id="s02-chip-adr" class="chip"><span class="kind">Page</span>ADR-007</span>
+                        <span id="s02-chip-issue" class="chip"><span class="kind">Issue</span>PLAT-9</span>
+                      </dd>
+                    </dl>
+                  </article>
+                </div>
+              </section>
+            </div>
+            <div class="foot">
+              <div id="s02-actions" class="btns">
+                <span id="s02-reconsider" class="btn primary">Reconsider this issue</span>
+                <span id="s02-override" class="btn">Override with a reason</span>
+              </div>
+              <form id="s02-form" style="display:none">
+                <div class="form-label">What changed since the decision was made?</div>
+                <div class="ta"><span id="s02-ph" class="ph">Name the evidence, such as a load test or incident key</span><span id="s02-typed"><span class="wd">Load</span> <span class="wd">test</span> <span class="wd">PAY-150:</span> <span class="wd">p99</span> <span class="wd">holds</span> <span class="wd">under</span> <span class="wd">50</span> <span class="wd">ms</span> <span class="wd">without</span> <span class="wd">Redis.</span></span></div>
+                <div class="btns" style="margin-top:10px">
+                  <span id="s02-record" class="btn primary disabled">Record the override</span>
+                  <span class="btn">Cancel</span>
+                </div>
+              </form>
+              <div id="s02-done" style="display:none"><span>✓ Override recorded.</span><span class="sub">Linked superseding decision saved with your reason.</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div id="s02-toast"><b>Page</b> · ADR-007: Remove Redis from checkout path — opens in Confluence</div>
+      <svg id="s02-cursor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 2 L4 20 L9.2 15.4 L12.6 22.6 L15.6 21.2 L12.3 14.2 L19.4 14.2 Z" fill="#ffffff" stroke="#161a1d" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="cap">
+      <div id="s02-c1" class="cap-line">A developer proposes re-adding Redis.</div>
+      <div id="s02-c2" class="cap-line">Parley detects it against the recorded decision, and the issue panel says so —</div>
+      <div id="s02-c3" class="cap-line">with the rationale, the alternatives the team already rejected,</div>
+      <div id="s02-c4" class="cap-line">and links to the evidence.</div>
+      <div id="s02-c5" class="cap-line">Two honest choices: reconsider the issue,</div>
+      <div id="s02-c6" class="cap-line">or override with a reason, which records a linked superseding decision.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":23.696,"d":{"s02-1":2.261,"s02-2":4.288,"s02-3":3.52,"s02-4":1.429,"s02-5":2.517,"s02-6":4.181},"s02-1":1.2,"s02-2":3.761,"s02-3":8.949,"s02-4":12.769,"s02-5":14.498,"s02-6":17.315}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.02 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    tl.fromTo("#s02-title", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, T["s02-1"] - 0.2);
+    tl.fromTo("#s02-desc, #s02-fields, #s02-comment", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: 0.08 }, T["s02-1"] + 0.1);
+    // Banner slams in with "Parley detects it..."
+    tl.fromTo("#s02-banner", { opacity: 0, y: 24, scale: 1.03, filter: "blur(8px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.36, ease: "power4.out" }, T["s02-2"]);
+    tl.fromTo("#s02-expl", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, T["s02-2"] + 0.55);
+    tl.fromTo("#s02-det", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, T["s02-2"] + 0.85);
+    // Decision expands with "with the rationale, the alternatives..."
+    const rows = ["#s02-d1", "#s02-d2", "#s02-d3", "#s02-f1t", "#s02-f1d", "#s02-f2t", "#s02-f2d", "#s02-f3t", "#s02-f3d", "#s02-f4t", "#s02-f4d", "#s02-f5t"];
+    tl.fromTo(rows, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", stagger: 0.07 }, T["s02-3"] - 0.05);
+    // Evidence chips + click ADR-007
+    tl.fromTo("#s02-chip-adr, #s02-chip-issue", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power3.out", stagger: 0.12 }, T["s02-4"] - 0.05);
+    tl.set("#s02-cursor", { x: 1180, y: 900 }, 0);
+    tl.to("#s02-cursor", { opacity: 1, duration: 0.14 }, T["s02-4"] + 0.15);
+    tl.to("#s02-cursor", { x: 1368, y: 680, duration: 0.36, ease: "power2.inOut" }, T["s02-4"] + 0.15);
+    tl.to("#s02-cursor", { scale: 0.88, duration: 0.07, ease: "power2.in" }, T["s02-4"] + 0.55);
+    tl.to("#s02-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, T["s02-4"] + 0.62);
+    tl.fromTo("#s02-toast", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, T["s02-4"] + 0.58);
+    tl.to("#s02-toast", { opacity: 0, duration: 0.2, ease: "power2.in" }, T["s02-5"] - 0.15);
+    tl.to("#s02-cursor", { opacity: 0, duration: 0.16 }, T["s02-5"] - 0.25);
+    // Two honest choices
+    tl.fromTo("#s02-actions", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s02-5"]);
+    // Click Override with a reason
+    tl.set("#s02-cursor", { x: 1960, y: 1010 }, T["s02-6"] - 0.6);
+    tl.to("#s02-cursor", { opacity: 1, duration: 0.12 }, T["s02-6"] - 0.45);
+    tl.to("#s02-cursor", { x: 1240, y: 846, duration: 0.34, ease: "power2.out" }, T["s02-6"] - 0.45);
+    tl.to("#s02-cursor", { scale: 0.88, duration: 0.07, ease: "power2.in" }, T["s02-6"] - 0.08);
+    tl.to("#s02-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, T["s02-6"] - 0.01);
+    tl.set("#s02-actions", { display: "none" }, T["s02-6"]);
+    tl.set("#s02-form", { display: "block" }, T["s02-6"]);
+    tl.fromTo("#s02-form", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, T["s02-6"]);
+    // Type the reason word by word
+    tl.set("#s02-ph", { display: "none" }, T["s02-6"] + 0.15);
+    tl.to("#s02-typed .wd", { opacity: 1, duration: 0.06, stagger: 0.055, ease: "none" }, T["s02-6"] + 0.25);
+    tl.to("#s02-record", { opacity: 1, duration: 0.16 }, T["s02-6"] + 0.95);
+    tl.to("#s02-cursor", { x: 1058, y: 992, duration: 0.3, ease: "power2.inOut" }, T["s02-6"] + 1.05);
+    tl.to("#s02-cursor", { scale: 0.88, duration: 0.07, ease: "power2.in" }, T["s02-6"] + 1.38);
+    tl.to("#s02-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, T["s02-6"] + 1.45);
+    tl.set("#s02-form", { display: "none" }, T["s02-6"] + 1.42);
+    tl.set("#s02-done", { display: "flex" }, T["s02-6"] + 1.42);
+    tl.fromTo("#s02-done", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s02-6"] + 1.42);
+    tl.to("#s02-cursor", { opacity: 0, duration: 0.2 }, T["s02-6"] + 1.7);
+    // Captions
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s02-c1", "s02-1"); cap("s02-c2", "s02-2"); cap("s02-c3", "s02-3"); cap("s02-c4", "s02-4"); cap("s02-c5", "s02-5"); cap("s02-c6", "s02-6");
+    tl.to("#s02-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, T.dur - 0.35);
+    window.__timelines["s02"] = tl;
+  </script>
+</template>

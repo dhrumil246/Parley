@@ -1,0 +1,148 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s4-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .topbar { height: 80px; padding: 0 32px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid #2c3338; }
+    .wordmark { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: #dee4ea; }
+    .tabs { display: flex; height: 80px; gap: 8px; margin-left: 8px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 24px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .tab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .tab .count { display: inline-block; min-width: 26px; padding: 1px 7px; border-radius: 12px; background: #332e1d; color: #f5cd47; font-size: 17px; font-weight: 700; text-align: center; }
+    .budget { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 18px; color: #9fadbc; }
+    .meter { width: 96px; height: 8px; border-radius: 4px; background: #2c3338; overflow: hidden; }
+    .meter i { display: block; width: 78%; height: 100%; background: #579dff; }
+    .body { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; padding: 22px 44px 0; }
+    .body h1 { font-size: 26px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+    .meta { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 18px; color: #9fadbc; }
+    .pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 4px; font-size: 17px; font-weight: 700; }
+    .pill.warn { background: #332e1d; color: #f5cd47; }
+    .review-box { border: 1px solid #39424a; border-radius: 10px; margin-top: 14px; overflow: hidden; }
+    .checks { list-style: none; padding: 14px 22px; }
+    .checks li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; font-size: 24px; line-height: 1.42; }
+    .checks li + li { margin-top: 5px; }
+    .checks .ok > span:first-child { color: #4bce97; font-weight: 700; }
+    .checks b { font-weight: 700; }
+    .review-bar { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: #22272b; border-top: 1px solid #2c3338; }
+    .btn-primary { display: inline-flex; align-items: center; height: 50px; padding: 0 22px; border-radius: 6px; background: #579dff; color: #1d2125; font-size: 23px; font-weight: 700; }
+    .btn { display: inline-flex; align-items: center; height: 50px; padding: 0 20px; border-radius: 6px; background: #2c3338; color: #dee4ea; font-size: 23px; font-weight: 500; }
+    .hint { font-size: 19px; color: #9fadbc; }
+    #s4-result { font-size: 23px; font-weight: 700; color: #4bce97; }
+    #s4-btn-label, #s4-btn-busy { white-space: nowrap; }
+    #s4-btn-busy { display: none; }
+    .subtabs { display: flex; gap: 6px; margin-top: 16px; border-bottom: 1px solid #2c3338; }
+    .subtab { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; font-size: 21px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .subtab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .subtab .count { display: inline-block; min-width: 24px; padding: 1px 6px; border-radius: 11px; background: #2c3338; color: #9fadbc; font-size: 16px; font-weight: 700; text-align: center; }
+    .changes { list-style: none; padding: 0; }
+    .change { display: grid; grid-template-columns: 34px 122px 1fr; gap: 12px; padding: 11px 0; }
+    .change + .change { border-top: 1px solid #2c3338; }
+    .sign { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 700; text-align: center; line-height: 1.2; }
+    .add .sign { color: #4bce97; }
+    .del .sign { color: #f87168; }
+    .key { font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 700; color: #85b8ff; padding-top: 2px; }
+    .line { font-size: 24px; font-weight: 600; line-height: 1.3; }
+    .del .line { text-decoration: line-through; text-decoration-color: #f87168; }
+    .why { font-size: 20px; color: #9fadbc; margin-top: 3px; }
+    .cites { display: flex; gap: 8px; margin-top: 5px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 7px; font-size: 16px; color: #dee4ea; background: #2c3338; padding: 3px 10px; border-radius: 4px; }
+    .chip-kind { font-size: 14px; color: #9fadbc; }
+    #s4-cursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; z-index: 5; opacity: 0; }
+    #s4-cap { position: absolute; left: 96px; top: 952px; font-size: 46px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: #dee4ea; }
+    .w { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <div id="s4-wrap">
+      <div class="window">
+        <div class="topbar">
+          <span class="wordmark">Parley</span>
+          <div class="tabs">
+            <span class="tab on">Review<span class="count">1</span></span>
+            <span class="tab">Decisions</span>
+            <span class="tab">Forecast</span>
+            <span class="tab">Settings</span>
+          </div>
+          <span class="budget"><span class="meter"><i></i></span>312k tokens left today</span>
+        </div>
+        <div class="body">
+          <h1>PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</h1>
+          <div class="meta"><span class="pill warn">Needs review</span><span>Run manually · just now · 5 turns</span></div>
+
+          <section class="review-box">
+            <ul class="checks">
+              <li id="s4-c1" class="ok"><span>✓</span><span>Every issue exists, every citation resolves, capacity holds</span></li>
+              <li id="s4-c2" class="ok"><span>✓</span><span>Respects “Remove Redis from checkout path”</span></li>
+              <li id="s4-c3" class="ok"><span>↓</span><span>Expected slips <b>1.9 → 0.7</b></span></li>
+            </ul>
+            <footer class="review-bar">
+              <span id="s4-btns" style="display:flex;gap:14px;align-items:center">
+                <span id="s4-approve" class="btn-primary"><span id="s4-btn-label">Approve and apply 3 changes</span><span id="s4-btn-busy">Applying…</span></span>
+                <span class="btn">Reject</span>
+              </span>
+              <span id="s4-result">Applied. The changes are in Jira.</span>
+              <span class="hint">Applies as you, with your Jira permissions.</span>
+            </footer>
+          </section>
+
+          <div class="subtabs">
+            <span class="subtab on">Changes <span class="count">3</span></span>
+            <span class="subtab">Negotiation <span class="count">5</span></span>
+          </div>
+          <ol class="changes">
+            <li id="s4-ch1" class="change add">
+              <span class="sign">+</span><span class="key">PAY-31</span>
+              <div><p class="line">Moved to Platform</p><p class="why">Platform owns the limiter code path.</p><div class="cites"><span class="chip"><span class="chip-kind">Issue</span>PLAT-4</span></div></div>
+            </li>
+            <li id="s4-ch2" class="change del">
+              <span class="sign">−</span><span class="key">PAY-19</span>
+              <div><p class="line">Descoped from this release</p><p class="why">Saved carts are not needed for the pricing launch.</p></div>
+            </li>
+            <li id="s4-ch3" class="change add">
+              <span class="sign">+</span><span class="key">PAY-12</span>
+              <div><p class="line">Due date set to 2027-01-26</p><p class="why">Two weeks absorbs the hand-off.</p></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <svg id="s4-cursor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 2 L4 20 L9.2 15.4 L12.6 22.6 L15.6 21.2 L12.3 14.2 L19.4 14.2 Z" fill="#ffffff" stroke="#161a1d" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+
+      <div id="s4-cap"><span class="w">Nothing</span> <span class="w">changes</span> <span class="w">in</span> <span class="w">Jira</span> <span class="w">without</span> <span class="w">a</span> <span class="w">person</span> <span class="w">approving</span> <span class="w">it.</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // beat-locked: scene starts on strong cue 13.11s (global)
+    tl.fromTo("#s4-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.03 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.3, ease: "power3.out" }, 0);
+    // Checks (global 13.76, 13.94, 14.12)
+    ["#s4-c1", "#s4-c2", "#s4-c3"].forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 0.12 + i * 0.18);
+    });
+    // Diff rows (global 14.26, 14.44, 14.62)
+    ["#s4-ch1", "#s4-ch2", "#s4-ch3"].forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 0.62 + i * 0.18);
+    });
+    // Cursor: enters, moves to Approve, clicks at local 1.89 (global 15.53)
+    tl.set("#s4-cursor", { x: 1960, y: 880 }, 0);
+    tl.to("#s4-cursor", { opacity: 1, duration: 0.12 }, 1.12);
+    tl.to("#s4-cursor", { x: 760, y: 560, duration: 0.34, ease: "power2.out" }, 1.12);
+    tl.to("#s4-cursor", { x: 296, y: 398, duration: 0.36, ease: "power2.inOut" }, 1.46);
+    tl.to("#s4-cursor", { scale: 0.9, duration: 0.07, ease: "power2.in" }, 1.89);
+    tl.to("#s4-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, 1.96);
+    tl.to("#s4-approve", { scale: 0.97, duration: 0.07, ease: "power2.in" }, 1.89);
+    tl.to("#s4-approve", { scale: 1, duration: 0.16, ease: "power2.out" }, 1.96);
+    tl.set("#s4-btn-label", { display: "none" }, 1.89);
+    tl.set("#s4-btn-busy", { display: "inline" }, 1.89);
+    // Applied at local 2.39 (global 16.03)
+    tl.set("#s4-btns", { opacity: 0 }, 2.39);
+    tl.fromTo("#s4-result", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 2.39);
+    tl.to("#s4-cursor", { opacity: 0, duration: 0.2, ease: "power2.in" }, 2.7);
+    // Caption (global 14.93)
+    tl.fromTo("#s4-cap .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.06 }, 1.29);
+    tl.to("#s4-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.28, ease: "power2.in" }, 4.1);
+    window.__timelines["s4"] = tl;
+  </script>
+</template>

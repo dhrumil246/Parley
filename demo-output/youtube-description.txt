@@ -1,0 +1,14 @@
+Parley — Context is why. A Forge app for Jira that remembers why teams decided things, has one AI delegate per team negotiate cross-team conflicts into a deal a person approves, and forecasts the slip risk of each deal.
+
+Chapters
+0:00 The problem
+0:29 Reversal caught — Decision Black Box
+0:53 Related work — Teamwork Graph
+1:12 The Summit — AI delegates negotiate
+1:48 Review the deal like a pull request
+2:10 Approve and apply
+2:25 Summit Chair in Rovo — Best Agents
+2:47 What if? + backtest — Time Machine
+3:27 Close
+
+Built for Codegeist 2026 (Apps for Software Teams). Runs entirely on Atlassian Forge: Forge SQL, Forge KV, Forge LLMs, Forge Realtime, Rovo agent + five actions, Teamwork Graph. Install link and instructions are on Devpost.

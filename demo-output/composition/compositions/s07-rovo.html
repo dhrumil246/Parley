@@ -1,0 +1,142 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s07-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .topbar { height: 76px; padding: 0 30px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #2c3338; background: #191e22; }
+    .rovo { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
+    .crumb { font-size: 21px; color: #9fadbc; }
+    .crumb b { color: #dee4ea; font-weight: 600; }
+    .ro-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px; border-radius: 19px; background: #1c2b41; border: 1px solid #3a5a86; color: #b8d2f5; font-size: 19px; font-weight: 600; }
+    .ro-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: #579dff; }
+    .body { position: absolute; top: 76px; left: 0; right: 0; bottom: 0; display: flex; }
+    .side { width: 480px; border-right: 1px solid #2c3338; background: #191e22; padding: 22px 22px; }
+    .agent { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #22272b; border: 1px solid #579dff; border-radius: 10px; }
+    .agent img { width: 40px; height: 40px; }
+    .agent h2 { font-size: 24px; font-weight: 700; }
+    .agent p { font-size: 16px; color: #9fadbc; margin-top: 2px; }
+    .side h3 { margin-top: 22px; font-size: 17px; font-weight: 700; letter-spacing: 0.12em; color: #9fadbc; text-transform: uppercase; }
+    .starter { margin-top: 10px; padding: 11px 14px; border: 1px solid #39424a; border-radius: 8px; font-size: 20px; color: #dee4ea; background: #22272b; }
+    .act { margin-top: 8px; padding: 10px 14px; border: 1px solid #39424a; border-radius: 8px; background: #22272b; display: flex; align-items: center; gap: 12px; }
+    .act .nm { font-size: 20px; font-weight: 600; color: #dee4ea; }
+    .act .verb { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: #9fadbc; background: #2c3338; padding: 3px 8px; border-radius: 4px; }
+    #s07-act-rev { border-color: #f5cd47; }
+    .chat { flex: 1; padding: 26px 44px 0; position: relative; }
+    .msg { max-width: 1180px; }
+    #s07-user { margin-left: auto; width: fit-content; padding: 14px 22px; border-radius: 14px 14px 4px 14px; background: #1c2b41; border: 1px solid #3a5a86; font-size: 25px; font-weight: 600; color: #ffffff; }
+    #s07-reply { margin-top: 22px; padding: 24px 28px; background: #22272b; border: 1px solid #39424a; border-radius: 14px; }
+    .reply-head { display: flex; align-items: center; gap: 12px; }
+    .reply-head img { width: 30px; height: 30px; }
+    .reply-head b { font-size: 22px; font-weight: 700; }
+    .reply-head span { font-size: 18px; color: #9fadbc; }
+    .reply-body { margin-top: 12px; }
+    .reply-body p { font-size: 24px; line-height: 1.42; color: #dee4ea; }
+    .reply-body p + p, .reply-body ul + p, .reply-body p + ul { margin-top: 12px; }
+    .reply-body ul { margin: 8px 0 0; padding-left: 26px; }
+    .reply-body li { font-size: 24px; line-height: 1.5; }
+    .chips { display: inline-flex; flex-wrap: wrap; gap: 8px; vertical-align: middle; margin-left: 6px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 7px; font-size: 19px; color: #dee4ea; background: #2c3338; padding: 3px 11px; border-radius: 4px; }
+    .chip .kind { font-size: 15px; color: #9fadbc; }
+    #s07-link { margin-top: 16px; display: flex; align-items: center; gap: 14px; }
+    .parley-link { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border-radius: 8px; background: #579dff; color: #1d2125; font-size: 22px; font-weight: 700; }
+    #s07-link .note { font-size: 20px; color: #9fadbc; }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s07" data-width="1920" data-height="1080">
+    <div id="s07-wrap">
+      <div class="window">
+        <div class="topbar">
+          <span class="rovo">Rovo</span>
+          <span class="crumb">Agents / <b>Summit Chair</b></span>
+          <span id="s07-badge" class="ro-badge"><span class="dot"></span>Read-only · never changes Jira</span>
+        </div>
+        <div class="body">
+          <aside class="side">
+            <div id="s07-agent" class="agent">
+              <img src="assets/icon.svg" alt="" />
+              <div><h2>Summit Chair</h2><p>Parley agent · 5 actions</p></div>
+            </div>
+            <h3>Conversation starters</h3>
+            <div id="s07-starters">
+              <div class="starter">Why is this issue like this?</div>
+              <div class="starter">Would adding a Redis cache to checkout reverse a decision?</div>
+              <div class="starter">What has the team decided about checkout?</div>
+              <div class="starter">Run a summit on our cross-team conflicts</div>
+            </div>
+            <h3>Actions</h3>
+            <div id="s07-act1" class="act"><span class="nm">Why is this issue like this</span><span class="verb">GET</span></div>
+            <div id="s07-act-rev" class="act"><span class="nm">Check for a reversal</span><span class="verb">GET</span></div>
+            <div id="s07-act3" class="act"><span class="nm">List team decisions</span><span class="verb">GET</span></div>
+            <div id="s07-act4" class="act"><span class="nm">Explain a deal</span><span class="verb">GET</span></div>
+            <div id="s07-act5" class="act"><span class="nm">Start a summit</span><span class="verb">TRIGGER</span></div>
+          </aside>
+          <section class="chat">
+            <div id="s07-user" class="msg">Explain last night's deal</div>
+            <div id="s07-reply" class="msg">
+              <div class="reply-head"><img src="assets/icon.svg" alt="" /><b>Summit Chair</b><span>using Parley actions</span></div>
+              <div class="reply-body">
+                <p id="s07-r1">Last night's summit proposed a deal on PAY-12 Checkout v2. It is waiting for review in Parley — nothing has been applied.</p>
+                <ul id="s07-r2">
+                  <li>Move PAY-31 (rate-limit client) to Platform</li>
+                  <li>Descope PAY-19 (saved carts) from this release</li>
+                  <li>Push PAY-12 to Jan 26</li>
+                </ul>
+                <p id="s07-r3">Forecast: expected slips <b>1.9 → 0.7</b>; PAY-12 slip risk <b>91% → 18%</b>.</p>
+                <p id="s07-r4">It respects “Remove Redis from checkout path” <span class="chips"><span class="chip"><span class="kind">Page</span>ADR-007</span><span class="chip"><span class="kind">Issue</span>PLAT-9</span></span></p>
+              </div>
+              <div id="s07-link">
+                <span class="parley-link">Approve or reject it in Parley →</span>
+                <span class="note">Deals are approved only by a person in Parley.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="cap">
+      <div id="s07-c1" class="cap-line">The Summit Chair agent is the front door.</div>
+      <div id="s07-c2" class="cap-line">It explains the deal, answers why an issue is the way it is,</div>
+      <div id="s07-c3" class="cap-line">and checks whether a proposed change would reverse a decision —</div>
+      <div id="s07-c4" class="cap-line">using five reusable Rovo actions.</div>
+      <div id="s07-c5" class="cap-line">It is read-only: it never changes Jira,</div>
+      <div id="s07-c6" class="cap-line">and always sends you to Parley to approve.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":21.756,"d":{"s07-1":2.24,"s07-2":3.627,"s07-3":3.179,"s07-4":2.389,"s07-5":2.645,"s07-6":2.176},"s07-1":1.2,"s07-2":3.74,"s07-3":8.267,"s07-4":11.746,"s07-5":14.435,"s07-6":17.38}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s07-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.02 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    tl.fromTo("#s07-agent", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s07-1"]);
+    tl.fromTo("#s07-starters .starter", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", stagger: 0.08 }, T["s07-1"] + 0.2);
+    tl.fromTo(".act", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", stagger: 0.07 }, T["s07-1"] + 0.5);
+    // User asks, reply streams
+    tl.fromTo("#s07-user", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s07-2"] - 0.1);
+    tl.fromTo("#s07-reply", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, T["s07-2"] + 0.35);
+    tl.fromTo("#s07-r1", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s07-2"] + 0.55);
+    tl.fromTo("#s07-r2", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s07-2"] + 1.0);
+    tl.fromTo("#s07-r3", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s07-2"] + 1.5);
+    // Reversal check highlight
+    tl.fromTo("#s07-act-rev", { backgroundColor: "#22272b" }, { backgroundColor: "#332e1d", duration: 0.24 }, T["s07-3"] + 0.1);
+    tl.to("#s07-act-rev", { backgroundColor: "#22272b", duration: 0.3 }, T["s07-3"] + 1.4);
+    tl.fromTo("#s07-r4", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s07-3"] + 0.2);
+    // Five actions stagger highlight
+    const acts = ["#s07-act1", "#s07-act-rev", "#s07-act3", "#s07-act4", "#s07-act5"];
+    tl.fromTo(acts, { borderColor: "#39424a" }, { borderColor: "#579dff", duration: 0.2, stagger: 0.16 }, T["s07-4"] + 0.05);
+    tl.to(acts, { borderColor: "#39424a", duration: 0.3, stagger: 0.08 }, T["s07-4"] + 1.1);
+    // Read-only badge emphasis
+    tl.fromTo("#s07-badge", { scale: 1 }, { scale: 1.07, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, T["s07-5"] + 0.15);
+    // Parley link reveal
+    tl.fromTo("#s07-link", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T["s07-6"] - 0.05);
+    // Captions
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s07-c1", "s07-1"); cap("s07-c2", "s07-2"); cap("s07-c3", "s07-3"); cap("s07-c4", "s07-4"); cap("s07-c5", "s07-5"); cap("s07-c6", "s07-6");
+    tl.to("#s07-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, T.dur - 0.35);
+    window.__timelines["s07"] = tl;
+  </script>
+</template>

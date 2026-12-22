@@ -1,0 +1,172 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    .phase { position: absolute; inset: 0; opacity: 0; }
+    .key { font-family: "JetBrains Mono", monospace; font-weight: 700; color: #85b8ff; }
+    .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; font-size: 18px; font-weight: 700; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .pill.neutral { background: #2c3338; color: #9fadbc; }
+    .pill.warn { background: #332e1d; color: #f5cd47; }
+
+    #p-title { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 40px; }
+    #s01-lockup { display: flex; align-items: center; gap: 30px; }
+    #s01-icon { width: 124px; height: 124px; display: block; }
+    #s01-word { font-size: 132px; line-height: 1; font-weight: 900; letter-spacing: -0.04em; color: #ffffff; }
+    #s01-tag { margin-top: 24px; font-size: 56px; font-weight: 600; letter-spacing: -0.02em; color: #dee4ea; }
+    #s01-tag .accent { color: #579dff; }
+    #s01-tagline2 { margin-top: 30px; font-size: 27px; color: #9fadbc; letter-spacing: 0.01em; }
+
+    #p-know { padding: 0 140px; }
+    #s01-k1 { position: absolute; left: 140px; top: 270px; width: 1640px; font-size: 78px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; color: #dee4ea; }
+    #s01-chips { position: absolute; left: 144px; top: 496px; display: flex; gap: 16px; }
+    #s01-chips span { font-size: 24px; color: #9fadbc; background: #22272b; border: 1px solid #39424a; padding: 8px 18px; border-radius: 8px; }
+    #s01-k2 { position: absolute; left: 140px; top: 590px; font-size: 104px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; color: #ffffff; }
+    #s01-k2 .accent { color: #579dff; }
+
+    #p-story { padding: 0 96px; }
+    #s01-story-kick { position: absolute; left: 100px; top: 96px; font-size: 21px; font-weight: 700; letter-spacing: 0.16em; color: #9fadbc; }
+    #s01-inc { position: absolute; left: 100px; top: 168px; width: 640px; padding: 36px 38px 38px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; }
+    #s01-inc .top { display: flex; align-items: center; gap: 12px; }
+    #s01-inc h3 { margin-top: 20px; font-size: 33px; line-height: 1.22; font-weight: 700; letter-spacing: -0.015em; }
+    #s01-inc p { margin-top: 16px; font-size: 24px; line-height: 1.42; color: #9fadbc; }
+    #s01-adr { position: absolute; left: 800px; top: 130px; width: 1020px; padding: 38px 44px 42px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,0.4); }
+    #s01-adr .kicker { font-size: 19px; font-weight: 700; letter-spacing: 0.14em; color: #9fadbc; }
+    #s01-adr h3 { margin-top: 14px; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+    #s01-adr .meta { margin-top: 12px; font-size: 21px; color: #9fadbc; }
+    #s01-adr h4 { margin-top: 24px; font-size: 19px; font-weight: 700; letter-spacing: 0.08em; color: #9fadbc; text-transform: uppercase; }
+    #s01-adr p, #s01-adr li { margin-top: 8px; font-size: 24px; line-height: 1.42; color: #dee4ea; }
+    #s01-adr ul { margin: 6px 0 0; padding-left: 28px; }
+
+    #p-later { padding: 0 96px; }
+    #s01-six { position: absolute; left: 100px; top: 170px; font-size: 34px; font-weight: 600; color: #9fadbc; }
+    #s01-six b { color: #f5cd47; font-weight: 700; }
+    #s01-issue { position: absolute; left: 100px; top: 250px; width: 1720px; padding: 42px 50px 46px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,0.4); }
+    #s01-issue .top { display: flex; align-items: center; gap: 14px; }
+    #s01-issue h3 { margin-top: 22px; font-size: 64px; line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; }
+    #s01-issue p { margin-top: 16px; font-size: 27px; color: #9fadbc; color: #9fadbc; }
+    #s01-issue .fields { margin-top: 30px; display: flex; gap: 46px; font-size: 22px; color: #9fadbc; }
+    #s01-issue .fields b { color: #dee4ea; font-weight: 600; }
+
+    #p-pillars { padding: 0 100px; }
+    #s01-p-head { position: absolute; left: 100px; top: 120px; }
+    #s01-p-head h2 { font-size: 80px; font-weight: 900; letter-spacing: -0.035em; color: #ffffff; }
+    #s01-p-head p { margin-top: 10px; font-size: 30px; color: #9fadbc; }
+    .pillar { position: absolute; top: 380px; width: 548px; height: 410px; padding: 38px 38px 36px; background: #1d2125; border: 1px solid #39424a; border-radius: 16px; opacity: 0; }
+    .pillar .num { font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 700; color: #579dff; letter-spacing: 0.08em; }
+    .pillar h3 { margin-top: 20px; font-size: 46px; font-weight: 700; letter-spacing: -0.025em; color: #ffffff; }
+    .pillar p { margin-top: 16px; font-size: 27px; line-height: 1.38; color: #dee4ea; }
+    .pillar .small { margin-top: 22px; font-size: 21px; line-height: 1.4; color: #9fadbc; }
+    #s01-p1 { left: 100px; } #s01-p2 { left: 686px; } #s01-p3 { left: 1272px; }
+
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080">
+    <div id="p-title" class="phase">
+      <div id="s01-lockup">
+        <img id="s01-icon" src="assets/icon.svg" alt="" />
+        <div id="s01-word">Parley</div>
+      </div>
+      <div id="s01-tag">Context is <span class="accent">why.</span></div>
+      <div id="s01-tagline2">A Forge app for Jira · Rovo agent inside · Teamwork Graph</div>
+    </div>
+
+    <div id="p-know" class="phase">
+      <div id="s01-k1">Every system of record knows what happened.</div>
+      <div id="s01-chips"><span>Jira issue</span><span>Confluence page</span><span>Git commit</span><span>Dashboard</span></div>
+      <div id="s01-k2">Almost none remember <span class="accent">why.</span></div>
+    </div>
+
+    <div id="p-story" class="phase">
+      <div id="s01-story-kick">THE STORY SO FAR</div>
+      <div id="s01-inc">
+        <div class="top"><span class="key" style="font-size:22px">CORE-3</span><span class="pill ok">Done</span></div>
+        <h3>INCIDENT: checkout latency spike caused by Redis eviction storm</h3>
+        <p>3 March 2026. A Redis eviction storm pushed checkout p99 latency to 9 s for 40 minutes. The price cache shared a Redis cluster with sessions.</p>
+      </div>
+      <div id="s01-adr">
+        <div class="kicker">CONFLUENCE · ENG · ADR-007</div>
+        <h3>ADR-007: Remove Redis from checkout path</h3>
+        <div class="meta">Accepted · Decided 3 March 2026 by Priya Natarajan (Platform) with Payments</div>
+        <h4>Decision</h4>
+        <p>We decided to remove Redis from the checkout path. Checkout requests price quotes from the Payments API directly.</p>
+        <h4>Alternatives rejected</h4>
+        <ul>
+          <li>A larger Redis cluster: moves the failure point instead of removing it.</li>
+          <li>Client-side retries only: amplify load during an eviction storm.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="p-later" class="phase">
+      <div id="s01-six"><b>Six months later</b> — someone reopens the same idea.</div>
+      <div id="s01-issue">
+        <div class="top"><span class="key" style="font-size:24px">PAY-142</span><span class="pill neutral">Task</span><span style="font-size:22px;color:#9fadbc">PAY · Payments</span></div>
+        <h3>Add Redis cache to checkout</h3>
+        <p>Cache price quotes in Redis to cut checkout latency.</p>
+        <div class="fields"><span>Project <b>PAY · Payments</b></span><span>Type <b>Task</b></span><span>Priority <b>High</b></span></div>
+      </div>
+    </div>
+
+    <div id="p-pillars" class="phase">
+      <div id="s01-p-head"><h2>Parley</h2><p>A Jira app for three tenses of context.</p></div>
+      <div id="s01-p1" class="pillar"><div class="num">01 · MEMORY</div><h3>Remembers why</h3><p>Records why a team decided something — with the rationale, the alternatives rejected, and the evidence.</p><div class="small">Decision Black Box · reversal checks · evidence</div></div>
+      <div id="s01-p2" class="pillar"><div class="num">02 · JUDGMENT</div><h3>Negotiates next</h3><p>One AI delegate per team turns cross-team conflicts into a deal a person reviews and approves.</p><div class="small">Summit · typed diff · checks · apply as you</div></div>
+      <div id="s01-p3" class="pillar"><div class="num">03 · FORESIGHT</div><h3>Forecasts cost</h3><p>Scores the slip risk of each deal with a 2,000-run Monte Carlo — and shows its own accuracy.</p><div class="small">What if? · backtest on real Kafka history</div></div>
+    </div>
+
+    <div class="cap">
+      <div id="s01-c1" class="cap-line">Every system of record knows what happened.</div>
+      <div id="s01-c2" class="cap-line">Almost none remember why.</div>
+      <div id="s01-c3" class="cap-line">A team removes Redis after an outage, writes the ADR, ships the fix —</div>
+      <div id="s01-c4" class="cap-line">and six months later, someone reopens the same idea.</div>
+      <div id="s01-c5" class="cap-line">Parley is a Jira app that remembers why a team decided something,</div>
+      <div id="s01-c6" class="cap-line">has AI delegates negotiate cross-team conflicts,</div>
+      <div id="s01-c7" class="cap-line">and forecasts the slip risk of each deal.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":29.214,"d":{"s01-1":2.325,"s01-2":1.579,"s01-3":4.501,"s01-4":3.179,"s01-5":4.032,"s01-6":3.243,"s01-7":2.155},"s01-1":2.8,"s01-2":5.425,"s01-3":7.304,"s01-4":12.905,"s01-5":17.184,"s01-6":21.516,"s01-7":25.059}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    // --- Title bumper
+    tl.set("#p-title", { opacity: 1 }, 0);
+    tl.fromTo("#s01-icon", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s01-word", { clipPath: "inset(0 100% 0 0)", x: -16 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.46, ease: "power4.out" }, 0.05);
+    tl.fromTo("#s01-tag", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.42);
+    tl.fromTo("#s01-tagline2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.62);
+    tl.to("#p-title", { opacity: 0, filter: "blur(8px)", scale: 1.04, duration: 0.36, ease: "power2.in" }, T["s01-1"] - 0.45);
+    // --- Systems of record
+    tl.fromTo("#p-know", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, T["s01-1"] - 0.1);
+    tl.fromTo("#s01-k1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, T["s01-1"]);
+    tl.fromTo("#s01-chips span", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", stagger: 0.09 }, T["s01-1"] + 0.35);
+    tl.fromTo("#s01-k2", { opacity: 0, y: 20, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "power3.out" }, T["s01-2"]);
+    tl.to("#p-know", { opacity: 0, filter: "blur(8px)", duration: 0.34, ease: "power2.in" }, T["s01-3"] - 0.45);
+    // --- Story: incident + ADR
+    tl.fromTo("#p-story", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, T["s01-3"] - 0.1);
+    tl.fromTo("#s01-inc", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, T["s01-3"]);
+    tl.fromTo("#s01-adr", { opacity: 0, x: 36, scale: 0.985 }, { opacity: 1, x: 0, scale: 1, duration: 0.42, ease: "power3.out" }, T["s01-3"] + 0.9);
+    tl.to("#p-story", { opacity: 0, filter: "blur(8px)", duration: 0.34, ease: "power2.in" }, T["s01-4"] - 0.45);
+    // --- Six months later
+    tl.fromTo("#p-later", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, T["s01-4"] - 0.1);
+    tl.fromTo("#s01-six", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, T["s01-4"]);
+    tl.fromTo("#s01-issue", { opacity: 0, y: 26, scale: 0.99 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "power3.out" }, T["s01-4"] + 0.35);
+    tl.to("#p-later", { opacity: 0, filter: "blur(8px)", duration: 0.34, ease: "power2.in" }, T["s01-5"] - 0.45);
+    // --- Parley pillars
+    tl.fromTo("#p-pillars", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, T["s01-5"] - 0.1);
+    tl.fromTo("#s01-p-head", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, T["s01-5"]);
+    tl.fromTo("#s01-p1", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, T["s01-5"] + 0.15);
+    tl.fromTo("#s01-p2", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, T["s01-6"]);
+    tl.fromTo("#s01-p3", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, T["s01-7"]);
+    tl.to("#p-pillars", { opacity: 0, filter: "blur(8px)", duration: 0.34, ease: "power2.in" }, T["s01-7"] + T.dur - 0.9 - T["s01-7"]);
+    // --- Captions
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s01-c1", "s01-1"); cap("s01-c2", "s01-2"); cap("s01-c3", "s01-3"); cap("s01-c4", "s01-4");
+    cap("s01-c5", "s01-5"); cap("s01-c6", "s01-6"); cap("s01-c7", "s01-7");
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

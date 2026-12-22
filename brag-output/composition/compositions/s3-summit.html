@@ -1,0 +1,143 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s3-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .topbar { height: 80px; padding: 0 32px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid #2c3338; }
+    .wordmark { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: #dee4ea; }
+    .tabs { display: flex; height: 80px; gap: 8px; margin-left: 8px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 24px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .tab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .tab .count { display: inline-block; min-width: 26px; padding: 1px 7px; border-radius: 12px; background: #332e1d; color: #f5cd47; font-size: 17px; font-weight: 700; text-align: center; }
+    .budget { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 18px; color: #9fadbc; }
+    .meter { width: 96px; height: 8px; border-radius: 4px; background: #2c3338; overflow: hidden; }
+    .meter i { display: block; width: 78%; height: 100%; background: #579dff; }
+    .body { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; display: flex; }
+    .list-pane { width: 420px; border-right: 1px solid #2c3338; background: #191e22; padding: 22px 20px; }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .pane-head h2 { font-size: 26px; font-weight: 700; }
+    .btn-primary { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 6px; background: #579dff; color: #1d2125; font-size: 20px; font-weight: 700; }
+    .row { background: #22272b; border: 1px solid #39424a; border-radius: 8px; padding: 14px 16px; }
+    .row-title { font-size: 19px; line-height: 1.38; font-weight: 600; color: #dee4ea; }
+    .row-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 17px; color: #9fadbc; }
+    .pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 4px; font-size: 17px; font-weight: 700; }
+    .pill.info { background: #1c2b41; color: #85b8ff; }
+    .detail-pane { flex: 1; padding: 22px 38px 0; min-width: 0; }
+    .detail-pane h1 { font-size: 28px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+    .meta { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-size: 18px; color: #9fadbc; }
+    .subtabs { display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid #2c3338; }
+    .subtab { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; font-size: 21px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .subtab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .subtab .count { display: inline-block; min-width: 24px; padding: 1px 6px; border-radius: 11px; background: #2c3338; color: #9fadbc; font-size: 16px; font-weight: 700; text-align: center; }
+    .log { list-style: none; padding: 0; }
+    .turn { display: grid; grid-template-columns: 42px 1fr; gap: 12px; padding: 11px 0; }
+    .turn + .turn { border-top: 1px solid #2c3338; }
+    .round { font-family: "JetBrains Mono", monospace; font-size: 17px; color: #8c9aab; padding-top: 2px; }
+    .who { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .verb { font-size: 18px; font-weight: 500; color: #8c9aab; }
+    .v-proposal { color: #85b8ff; }
+    .v-counter { color: #f5cd47; }
+    .v-accept { color: #4bce97; }
+    .said { margin-top: 3px; font-size: 21px; line-height: 1.4; max-width: 1280px; color: #dee4ea; }
+    .cites { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 7px; font-size: 16px; color: #dee4ea; background: #2c3338; padding: 3px 10px; border-radius: 4px; }
+    .chip-kind { font-size: 14px; font-size: 14px; color: #9fadbc; }
+    .live { margin-top: 4px; padding: 7px 12px; border-radius: 4px; background: #22272b; color: #9fadbc; font-size: 17px; }
+    #s3-cap1, #s3-cap2 { position: absolute; left: 96px; top: 952px; font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: #dee4ea; }
+    .w { display: inline-block; }
+    .accent { color: #579dff; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <div id="s3-wrap">
+      <div class="window">
+        <div class="topbar">
+          <span class="wordmark">Parley</span>
+          <div class="tabs">
+            <span class="tab on">Review<span class="count">2</span></span>
+            <span class="tab">Decisions</span>
+            <span class="tab">Forecast</span>
+            <span class="tab">Settings</span>
+          </div>
+          <span class="budget"><span class="meter"><i></i></span>312k tokens left today</span>
+        </div>
+        <div class="body">
+          <aside class="list-pane">
+            <div class="pane-head"><h2>Summits</h2><span class="btn-primary">Run summit</span></div>
+            <div class="row">
+              <div class="row-title">PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</div>
+              <div class="row-meta"><span class="pill info">Negotiating</span><span>just now</span></div>
+            </div>
+          </aside>
+          <section class="detail-pane">
+            <h1>PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</h1>
+            <div class="meta"><span class="pill info">Negotiating</span><span>Run manually · just now</span><span>5 turns</span></div>
+            <div class="subtabs">
+              <span class="subtab">Changes <span class="count">3</span></span>
+              <span class="subtab on">Negotiation <span class="count">5</span></span>
+            </div>
+            <ol class="log">
+              <li id="s3-t1" class="turn">
+                <span class="round">R1</span>
+                <div>
+                  <div class="who"><span class="dot" style="background:#2898bd"></span>Payments delegate<span class="verb">position</span></div>
+                  <p class="said">Checkout v2 (PAY-12) ships Jan 12 for the Q1 pricing launch. We are blocked on PLAT-4 rate limiting; without it we slip.</p>
+                  <div class="cites"><span class="chip"><span class="chip-kind">Issue</span>PAY-12</span><span class="chip"><span class="chip-kind">Issue</span>PLAT-4</span></div>
+                </div>
+              </li>
+              <li id="s3-t2" class="turn">
+                <span class="round">R1</span>
+                <div>
+                  <div class="who"><span class="dot" style="background:#8f7ee7"></span>Platform delegate<span class="verb">position</span></div>
+                  <p class="said">PLAT-4 has 14 open issues against our 3 a week. ADR-007 also bars Redis on the checkout path, so the quick cache fix is out.</p>
+                  <div class="cites"><span class="chip"><span class="chip-kind">Decision</span>Remove Redis from checkout path</span></div>
+                </div>
+              </li>
+              <li id="s3-t3" class="turn">
+                <span class="round">R2</span>
+                <div>
+                  <div class="who"><span class="dot" style="background:#9fadbc"></span>Chair<span class="verb v-proposal">proposal</span></div>
+                  <p class="said">Move PAY-31 (rate-limit client) to Platform, descope PAY-19 (saved carts) from this release, and push PAY-12 to Jan 26.</p>
+                </div>
+              </li>
+              <li id="s3-t4" class="turn">
+                <span class="round">R2</span>
+                <div>
+                  <div class="who"><span class="dot" style="background:#8f7ee7"></span>Platform delegate<span class="verb v-counter">counter</span></div>
+                  <p class="said">We take PAY-31 only if PLAT-9 (eviction audit) moves out. Otherwise our March date breaks.</p>
+                  <div class="cites"><span class="chip"><span class="chip-kind">Issue</span>PLAT-9</span></div>
+                </div>
+              </li>
+              <li id="s3-t5" class="turn">
+                <span class="round">R2</span>
+                <div>
+                  <div class="who"><span class="dot" style="background:#2898bd"></span>Payments delegate<span class="verb v-accept">accepts</span></div>
+                  <p class="said">Accepted. Jan 26 still lands before pricing goes live.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+      </div>
+
+      <div id="s3-cap1"><span class="w">One</span> <span class="w">AI</span> <span class="w">delegate</span> <span class="w">per</span> <span class="w">team.</span></div>
+      <div id="s3-cap2"><span class="w">Every</span> <span class="w">claim</span> <span class="w">cites</span> <span class="w accent">evidence.</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // beat-locked: scene starts on strong cue 8.74s (global)
+    tl.fromTo("#s3-wrap", { x: 60, opacity: 0, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.36, ease: "power3.out" }, 0);
+    // Turns stream in (global 9.65, 10.30, 10.95, 11.60, 12.25)
+    ["#s3-t1", "#s3-t2", "#s3-t3", "#s3-t4", "#s3-t5"].forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.36 + i * 0.65);
+    });
+    // Captions: global 9.45 → swap on strong cue 10.93
+    tl.fromTo("#s3-cap1 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.067 }, 0.16);
+    tl.to("#s3-cap1 .w", { opacity: 0, filter: "blur(6px)", duration: 0.12, ease: "power2.in", stagger: 0.02 }, 1.5);
+    tl.fromTo("#s3-cap2 .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.067 }, 1.64);
+    tl.to("#s3-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.015, duration: 0.28, ease: "power2.in" }, 4.07);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

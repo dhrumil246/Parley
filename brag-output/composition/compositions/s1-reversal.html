@@ -1,0 +1,64 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s1-wrap { position: absolute; inset: 0; transform-origin: 50% 46%; }
+    #s1-kicker { position: absolute; left: 96px; top: 78px; font-size: 20px; font-weight: 700; letter-spacing: 0.16em; color: #9fadbc; }
+    #s1-card { position: absolute; left: 130px; top: 168px; width: 1660px; padding: 48px 56px 54px; background: #1d2125; border: 1px solid #39424a; border-radius: 16px; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.45); }
+    #s1-top { display: flex; align-items: center; gap: 16px; }
+    .key-chip { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; color: #85b8ff; background: #1c2b41; padding: 5px 14px; border-radius: 6px; }
+    .pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; font-size: 18px; font-weight: 700; }
+    .pill.neutral { background: #2c3338; color: #9fadbc; }
+    .pill.warn { background: #332e1d; color: #f5cd47; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .crumb { font-size: 20px; color: #9fadbc; margin-left: 4px; }
+    #s1-title { margin-top: 26px; font-size: 68px; line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; color: #dee4ea; }
+    #s1-title .w { display: inline-block; }
+    #s1-desc { margin-top: 18px; font-size: 25px; color: #9fadbc; }
+    #s1-banner { margin-top: 40px; padding: 30px 36px 28px; background: #332e1d; border-left: 8px solid #f5cd47; border-radius: 10px; }
+    #s1-banner h2 { font-size: 42px; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; color: #f5cd47; display: flex; gap: 16px; align-items: baseline; }
+    #s1-banner .bang { font-weight: 900; font-size: 46px; color: #f5cd47; }
+    #s1-banner-meta { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+    .meta-t { font-size: 21px; color: #c7d1db; }
+    .chip { display: inline-flex; align-items: baseline; gap: 8px; font-size: 19px; color: #dee4ea; background: #2c3338; padding: 5px 12px; border-radius: 4px; }
+    .chip-kind { font-size: 16px; color: #9fadbc; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <div id="s1-wrap">
+      <div id="s1-kicker">A JIRA ISSUE OPENS</div>
+      <div id="s1-card-anchor">
+        <div id="s1-card">
+          <div id="s1-top">
+            <span class="key-chip">PAY-142</span>
+            <span class="pill neutral">Task</span>
+            <span class="crumb">PAY · Payments</span>
+          </div>
+          <h1 id="s1-title">
+            <span class="w">Add</span> <span class="w">Redis</span> <span class="w">cache</span> <span class="w">to</span> <span class="w">checkout</span>
+          </h1>
+          <p id="s1-desc">Cache price quotes in Redis to cut checkout latency.</p>
+          <div id="s1-banner">
+            <h2 id="s1-banner-title"><span class="bang">!</span><span>This issue may reverse “Remove Redis from checkout path”</span></h2>
+            <div id="s1-banner-meta">
+              <span class="pill warn">Decision</span>
+              <span class="meta-t">3 Mar 2026</span>
+              <span class="pill ok">Active</span>
+              <span id="s1-chip" class="chip"><span class="chip-kind">Page</span>ADR-007</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s1-title .w", { opacity: 0, filter: "blur(7px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out", stagger: 0.07 }, 0.18);
+    tl.fromTo("#s1-desc", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.55);
+    // beat: banner lands at 1.09s
+    tl.fromTo("#s1-banner", { opacity: 0, y: 30, scale: 1.04, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.34, ease: "power4.out" }, 1.09);
+    tl.fromTo("#s1-banner-meta", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 1.3);
+    tl.fromTo("#s1-chip", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power3.out" }, 1.46);
+    tl.to("#s1-wrap", { scale: 1.05, filter: "blur(5px)", opacity: 0, duration: 0.34, ease: "power2.in" }, 3.48);
+    window.__timelines["s1"] = tl;
+  </script>
+</template>

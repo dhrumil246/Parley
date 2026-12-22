@@ -1,0 +1,202 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s05-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .window { position: absolute; left: 48px; top: 40px; width: 1824px; height: 856px; background: #1d2125; border: 1px solid #39424a; border-radius: 14px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5); }
+    .topbar { height: 80px; padding: 0 32px; display: flex; align-items: center; gap: 30px; border-bottom: 1px solid #2c3338; }
+    .wordmark { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: #dee4ea; }
+    .tabs { display: flex; height: 80px; gap: 8px; margin-left: 8px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 24px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .tab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .tab .count { display: inline-block; min-width: 26px; padding: 1px 7px; border-radius: 12px; background: #332e1d; color: #f5cd47; font-size: 17px; font-weight: 700; text-align: center; }
+    .budget { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 18px; color: #9fadbc; }
+    .meter { width: 96px; height: 8px; border-radius: 4px; background: #2c3338; overflow: hidden; }
+    .meter i { display: block; width: 78%; height: 100%; background: #579dff; }
+    .body { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; display: flex; }
+    .list-pane { width: 380px; border-right: 1px solid #2c3338; background: #191e22; padding: 22px 20px; }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .pane-head h2 { font-size: 26px; font-weight: 700; }
+    .btn-primary { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 6px; background: #579dff; color: #1d2125; font-size: 21px; font-weight: 700; }
+    .row { background: #22272b; border: 1px solid #579dff; border-radius: 8px; padding: 14px 16px; }
+    .row-title { font-size: 19px; line-height: 1.38; font-weight: 600; color: #dee4ea; }
+    .row-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 17px; color: #9fadbc; }
+    .pill { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 4px; font-size: 17px; font-weight: 700; }
+    .pill.warn { background: #332e1d; color: #f5cd47; }
+    .pill.ok { background: #1c3329; color: #4bce97; }
+    .detail-pane { flex: 1; padding: 22px 34px 0; min-width: 0; }
+    .detail-pane h1 { font-size: 26px; line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+    .meta { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 19px; color: #9fadbc; }
+    .review-box { border: 1px solid #39424a; border-radius: 10px; margin-top: 12px; overflow: hidden; }
+    .checks { list-style: none; padding: 12px 22px; margin: 0; }
+    .checks li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; font-size: 24px; line-height: 1.42; padding: 2px 6px; border-radius: 4px; }
+    .checks .ok > span:first-child { color: #4bce97; font-weight: 700; }
+    .checks b { font-weight: 700; }
+    .review-bar { display: flex; align-items: center; gap: 14px; padding: 12px 22px; background: #22272b; border-top: 1px solid #2c3338; }
+    .btn { display: inline-flex; align-items: center; height: 50px; padding: 0 20px; border-radius: 6px; background: #2c3338; color: #dee4ea; font-size: 23px; font-weight: 500; }
+    .hint { font-size: 19px; color: #9fadbc; }
+    .subtabs { display: flex; gap: 6px; margin-top: 12px; border-bottom: 1px solid #2c3338; }
+    .subtab { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; font-size: 21px; color: #9fadbc; border-bottom: 3px solid transparent; }
+    .subtab.on { color: #85b8ff; border-bottom-color: #85b8ff; font-weight: 600; }
+    .subtab .count { display: inline-block; min-width: 24px; padding: 1px 6px; border-radius: 11px; background: #2c3338; color: #9fadbc; font-size: 16px; font-weight: 700; text-align: center; }
+    .viewport { position: relative; height: 360px; overflow: hidden; }
+    .page { position: absolute; left: 0; right: 0; top: 0; }
+    .changes { list-style: none; padding: 0; margin: 0; }
+    .change { display: grid; grid-template-columns: 34px 122px 1fr; gap: 12px; padding: 12px 0; }
+    .change + .change { border-top: 1px solid #2c3338; }
+    .sign { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 700; text-align: center; line-height: 1.2; }
+    .add .sign { color: #4bce97; }
+    .del .sign { color: #f87168; }
+    .key { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; color: #85b8ff; padding-top: 2px; }
+    .line { font-size: 25px; font-weight: 600; line-height: 1.3; }
+    .del .line { text-decoration: line-through; text-decoration-color: #f87168; }
+    .why { font-size: 20px; color: #9fadbc; margin-top: 3px; }
+    .cites { display: flex; gap: 8px; margin-top: 5px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 7px; font-size: 17px; color: #dee4ea; background: #2c3338; padding: 3px 10px; border-radius: 4px; }
+    .chip .kind { font-size: 14px; color: #9fadbc; }
+    .grid { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .grid th { text-align: left; font-size: 17px; font-weight: 600; color: #9fadbc; padding: 8px 10px; border-bottom: 1px solid #39424a; }
+    .grid th.r, .grid td.r { text-align: right; }
+    .grid td { padding: 14px 10px; border-bottom: 1px solid #2c3338; font-size: 22px; vertical-align: middle; }
+    .bar { position: relative; display: block; width: 460px; height: 16px; border-radius: 4px; background: #2c3338; }
+    .bar .b { position: absolute; left: 0; top: 0; height: 16px; border-radius: 4px; background: #6e4a48; }
+    .bar .a { position: absolute; left: 0; top: 0; height: 16px; border-radius: 4px; background: #4bce97; }
+    .good { color: #4bce97; font-weight: 700; }
+    .bad { color: #f87168; font-weight: 700; }
+    #s05-cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; z-index: 7; opacity: 0; }
+    .cap { position: absolute; left: 96px; right: 96px; top: 944px; height: 100px; }
+    .cap-line { position: absolute; left: 0; right: 0; top: 0; font-size: 42px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #dee4ea; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s05" data-width="1920" data-height="1080">
+    <div id="s05-wrap">
+      <div class="window">
+        <div class="topbar">
+          <span class="wordmark">Parley</span>
+          <div class="tabs">
+            <span class="tab on">Review<span class="count">1</span></span>
+            <span class="tab">Decisions</span>
+            <span class="tab">Forecast</span>
+            <span class="tab">Settings</span>
+          </div>
+          <span class="budget"><span class="meter"><i></i></span>312k tokens left today</span>
+        </div>
+        <div class="body">
+          <aside class="list-pane">
+            <div class="pane-head"><h2>Summits</h2><span class="btn-primary">Run summit</span></div>
+            <div class="row">
+              <div class="row-title">PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</div>
+              <div class="row-meta"><span class="pill warn">Needs review</span><span>just now</span></div>
+            </div>
+          </aside>
+          <section class="detail-pane">
+            <h1>PAY-12 Checkout v2 depends on PLAT-4 Rate limiting, which is 91% likely to finish after Jan 12.</h1>
+            <div class="meta"><span class="pill warn">Needs review</span><span>Run manually · just now</span><span>5 turns</span></div>
+            <section class="review-box">
+              <ul class="checks">
+                <li id="s05-ck1" class="ok"><span>✓</span><span>Every issue exists, every citation resolves, capacity holds</span></li>
+                <li id="s05-ck2" class="ok"><span>✓</span><span>Respects “Remove Redis from checkout path”</span></li>
+                <li id="s05-ck3" class="ok"><span>↓</span><span>Expected slips <b>1.9 → 0.7</b></span></li>
+              </ul>
+              <footer class="review-bar">
+                <span class="btn-primary">Approve and apply 3 changes</span>
+                <span class="btn">Reject</span>
+                <span class="hint">Applies as you, with your Jira permissions.</span>
+              </footer>
+            </section>
+            <nav class="subtabs">
+              <span id="s05-tab-changes" class="subtab on">Changes <span class="count">3</span></span>
+              <span class="subtab">Negotiation <span class="count">5</span></span>
+              <span id="s05-tab-impact" class="subtab">Forecast impact</span>
+            </nav>
+            <div class="viewport">
+              <div id="s05-page-changes" class="page">
+                <ol class="changes">
+                  <li id="s05-ch1" class="change add">
+                    <span class="sign">+</span><span class="key">PAY-31</span>
+                    <div><p class="line">Moved to Platform</p><p id="s05-w1" class="why">Platform owns the limiter code path.</p><div id="s05-e1" class="cites"><span class="chip"><span class="kind">Issue</span>PLAT-4</span></div></div>
+                  </li>
+                  <li id="s05-ch2" class="change del">
+                    <span class="sign">−</span><span class="key">PAY-19</span>
+                    <div><p class="line">Descoped from this release</p><p id="s05-w2" class="why">Saved carts are not needed for the pricing launch.</p></div>
+                  </li>
+                  <li id="s05-ch3" class="change add">
+                    <span class="sign">+</span><span class="key">PAY-12</span>
+                    <div><p class="line">Due date set to 2027-01-26</p><p id="s05-w3" class="why">Two weeks absorbs the hand-off.</p></div>
+                  </li>
+                </ol>
+              </div>
+              <div id="s05-page-impact" class="page" style="opacity:0">
+                <table class="grid">
+                  <thead><tr><th>Epic</th><th>Chance of slipping</th><th class="r">Before</th><th class="r">After</th><th class="r">Change</th></tr></thead>
+                  <tbody>
+                    <tr id="s05-i1"><td><span class="key">PAY-12</span></td><td><span class="bar"><i class="b" style="width:91%"></i><i id="s05-i1a" class="a" style="width:0%"></i></span></td><td class="r">91%</td><td class="r">18%</td><td class="r good">−73 pts</td></tr>
+                    <tr id="s05-i2"><td><span class="key">PLAT-4</span></td><td><span class="bar"><i class="b" style="width:74%"></i><i id="s05-i2a" class="a" style="width:0%"></i></span></td><td class="r">74%</td><td class="r">31%</td><td class="r good">−43 pts</td></tr>
+                    <tr id="s05-i3"><td><span class="key">PLAT-2</span></td><td><span class="bar"><i class="b" style="width:20%"></i><i id="s05-i3a" class="a" style="width:0%"></i></span></td><td class="r">20%</td><td class="r">22%</td><td class="r bad">+2 pts</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <svg id="s05-cursor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 2 L4 20 L9.2 15.4 L12.6 22.6 L15.6 21.2 L12.3 14.2 L19.4 14.2 Z" fill="#ffffff" stroke="#161a1d" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="cap">
+      <div id="s05-c1" class="cap-line">The result is a deal you review like a pull request:</div>
+      <div id="s05-c2" class="cap-line">typed changes to Jira, each with a reason and its evidence.</div>
+      <div id="s05-c3" class="cap-line">Parley checks it before you do — citations resolve, capacity holds,</div>
+      <div id="s05-c4" class="cap-line">recorded decisions are respected —</div>
+      <div id="s05-c5" class="cap-line">and the forecast scores the deal against the status quo.</div>
+    </div>
+  </div>
+  <script>
+    const T = /*T-START*/{"dur":21.395,"d":{"s05-1":2.923,"s05-2":3.563,"s05-3":4.139,"s05-4":1.941,"s05-5":3.029},"s05-1":1.2,"s05-2":4.423,"s05-3":8.886,"s05-4":13.325,"s05-5":16.166}/*T-END*/;
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-wrap", { opacity: 0, filter: "blur(8px)", scale: 1.02 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    // Checks reveal at scene start
+    ["#s05-ck1", "#s05-ck2", "#s05-ck3"].forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, T["s05-1"] - 0.1 + i * 0.16);
+    });
+    // Diff rows
+    ["#s05-ch1", "#s05-ch2", "#s05-ch3"].forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, T["s05-1"] + 0.55 + i * 0.16);
+    });
+    // Reasons + evidence on chunk 2
+    tl.fromTo(["#s05-w1", "#s05-w2", "#s05-w3"], { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", stagger: 0.12 }, T["s05-2"]);
+    tl.fromTo("#s05-e1", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.24, ease: "power3.out" }, T["s05-2"] + 0.5);
+    // Check rows highlight on chunks 3 and 4
+    tl.fromTo("#s05-ck1", { backgroundColor: "rgba(87,157,255,0)" }, { backgroundColor: "rgba(87,157,255,0.16)", duration: 0.24, ease: "power2.out" }, T["s05-3"] + 0.1);
+    tl.to("#s05-ck1", { backgroundColor: "rgba(87,157,255,0)", duration: 0.3 }, T["s05-3"] + 1.4);
+    tl.fromTo("#s05-ck2", { backgroundColor: "rgba(87,157,255,0)" }, { backgroundColor: "rgba(87,157,255,0.16)", duration: 0.24, ease: "power2.out" }, T["s05-4"] + 0.05);
+    tl.to("#s05-ck2", { backgroundColor: "rgba(87,157,255,0)", duration: 0.3 }, T["s05-4"] + 1.3);
+    tl.fromTo("#s05-ck3", { scale: 1 }, { scale: 1.012, duration: 0.2, ease: "power2.out", transformOrigin: "left center" }, T["s05-4"] + 0.85);
+    tl.to("#s05-ck3", { scale: 1, duration: 0.24, ease: "power2.inOut" }, T["s05-4"] + 1.1);
+    // Switch to Forecast impact on chunk 5
+    const sw = T["s05-5"] + 0.15;
+    tl.to("#s05-cursor", { opacity: 1, duration: 0.12 }, sw - 0.5);
+    tl.set("#s05-cursor", { x: 1960, y: 760 }, 0);
+    tl.to("#s05-cursor", { x: 1000, y: 468, duration: 0.4, ease: "power2.out" }, sw - 0.5);
+    tl.to("#s05-cursor", { scale: 0.88, duration: 0.07, ease: "power2.in" }, sw - 0.08);
+    tl.to("#s05-cursor", { scale: 1, duration: 0.14, ease: "power2.out" }, sw - 0.01);
+    tl.to("#s05-cursor", { opacity: 0, duration: 0.2 }, sw + 0.35);
+    tl.set("#s05-tab-changes", { className: "subtab" }, sw);
+    tl.set("#s05-tab-impact", { className: "subtab on" }, sw);
+    tl.to("#s05-page-changes", { opacity: 0, duration: 0.18 }, sw);
+    tl.to("#s05-page-impact", { opacity: 1, duration: 0.2 }, sw + 0.1);
+    tl.fromTo(["#s05-i1", "#s05-i2", "#s05-i3"], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out", stagger: 0.12 }, sw + 0.1);
+    tl.to("#s05-i1a", { width: "18%", duration: 0.5, ease: "power2.out" }, sw + 0.35);
+    tl.to("#s05-i2a", { width: "31%", duration: 0.5, ease: "power2.out" }, sw + 0.45);
+    tl.to("#s05-i3a", { width: "22%", duration: 0.5, ease: "power2.out" }, sw + 0.55);
+    // Captions
+    const cap = (id, key) => {
+      const s = T[key], d = T.d[key];
+      tl.fromTo("#" + id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, s - 0.08);
+      tl.to("#" + id, { opacity: 0, duration: 0.14, ease: "power2.in" }, s + d - 0.1);
+    };
+    cap("s05-c1", "s05-1"); cap("s05-c2", "s05-2"); cap("s05-c3", "s05-3"); cap("s05-c4", "s05-4"); cap("s05-c5", "s05-5");
+    tl.to("#s05-wrap", { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, T.dur - 0.35);
+    window.__timelines["s05"] = tl;
+  </script>
+</template>

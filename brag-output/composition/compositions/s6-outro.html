@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; color: #dee4ea; -webkit-font-smoothing: antialiased; }
+    #root * { box-sizing: border-box; }
+    #s6-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 40px; }
+    #s6-lockup { display: flex; align-items: center; gap: 32px; }
+    #s6-icon { width: 124px; height: 124px; display: block; }
+    #s6-word { font-size: 136px; line-height: 1; font-weight: 900; letter-spacing: -0.04em; color: #ffffff; }
+    #s6-tag { margin-top: 26px; font-size: 58px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: #dee4ea; }
+    #s6-tag .accent { color: #579dff; }
+    #s6-small { margin-top: 34px; font-size: 28px; color: #9fadbc; letter-spacing: 0.01em; }
+    .w { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="s6" data-width="1920" data-height="1080">
+    <div id="s6-wrap">
+      <div id="s6-lockup">
+        <img id="s6-icon" src="assets/icon.svg" alt="" />
+        <div id="s6-word">Parley</div>
+      </div>
+      <div id="s6-tag"><span class="w">Context</span> <span class="w">is</span> <span class="w accent">why.</span></div>
+      <div id="s6-small">A Forge app for Jira · Runs on Atlassian · Rovo agent inside</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // beat-locked: wordmark lands on strong cue 22.37s (global)
+    tl.fromTo("#s6-icon", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.36, ease: "power3.out" }, 0);
+    tl.fromTo("#s6-word", { clipPath: "inset(0 100% 0 0)", x: -16 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.46, ease: "power4.out" }, 0);
+    // tagline on strong cue 22.93s (global)
+    tl.fromTo("#s6-tag .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: 0.07 }, 0.5);
+    tl.fromTo("#s6-small", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }, 1.2);
+    window.__timelines["s6"] = tl;
+  </script>
+</template>
